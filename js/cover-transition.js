@@ -16,8 +16,8 @@
 (function () {
   "use strict";
 
-  const grid = document.querySelector(".post-grid");
-  if (!grid) return;
+  const transitionCards = document.querySelectorAll(".post-grid .post-card, .post-nav-cards .post-nav-card");
+  if (!transitionCards.length) return;
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
   const DEBUG = /[?&]fx-debug/.test(location.search);
@@ -148,7 +148,7 @@
     const parts = [];
 
     // 封面像素采样（继承封面真实颜色）
-    const img = coverEl && coverEl.querySelector("img");
+    const img = coverEl ? coverEl.querySelector("img") : card.querySelector("img");
     let pixels = null, gx = 0, gy = 0;
     if (img && img.complete && img.naturalWidth > 0) {
       try {
@@ -208,7 +208,7 @@
     }
 
     // 3) 文字行亮星：标题 / 日期标签 / 摘要 / 阅读全文
-    ["h3", ".post-meta", ".post-excerpt", ".read-more"].forEach(function (sel) {
+    ["h3", ".post-meta", ".post-excerpt", ".read-more", ".pnc-label", ".pnc-title"].forEach(function (sel) {
       const el = card.querySelector(sel);
       if (!el) return;
       const r = el.getBoundingClientRect();
@@ -401,8 +401,8 @@
   }
 
   /* ---------------- 事件绑定 ---------------- */
-  grid.querySelectorAll(".post-card").forEach(function (card) {
-    const titleLink = card.querySelector(".post-title-link");
+  transitionCards.forEach(function (card) {
+    const titleLink = card.matches(".post-nav-card") ? card : card.querySelector(".post-title-link");
     if (!titleLink) return;
     const url = titleLink.getAttribute("href");
 
@@ -422,7 +422,7 @@
   // 从文章页返回（bfcache 恢复）时清理现场
   window.addEventListener("pageshow", function (e) {
     if (e.persisted && running) {
-      const card = document.querySelector(".post-card.dissolving");
+      const card = document.querySelector(".post-card.dissolving, .post-nav-card.dissolving");
       reset(card);
     }
   });
