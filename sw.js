@@ -3,7 +3,7 @@
    策略：缓存优先、后台静默更新（stale-while-revalidate）。
    CACHE 版本号与下方 ASSETS 列表由 `npm run build` 自动生成。
    ============================================================ */
-const CACHE = "starisle-202608170609";
+const CACHE = "starisle-202608171338";
 
 // ASSETS:START（由 npm run build 生成，勿手改）
 const ASSETS = [
