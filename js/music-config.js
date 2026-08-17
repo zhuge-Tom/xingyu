@@ -2,5 +2,5 @@
 window.STAR_MUSIC_CONFIG = {
   enabled: true,
   autoplay: false,
-  tracks: [{ title: "星海漫游", artist: "在此填写音乐人", src: "images/music/starlight.mp3", cover: "" }]
+  tracks: [{ title: "鳥の詩", artist: "Lia", src: "images/music/torinouta.mp3", cover: "" }]
 };

@@ -1,0 +1,10 @@
+{
+  "name": "xingyu",
+  "version": "1.0.0",
+  "private": true,
+  "description": "星屿 · 仰望星空的博客（纯静态，构建脚本零依赖）",
+  "scripts": {
+    "build": "node tools/build.js",
+    "new": "node tools/new-post.js"
+  }
+}

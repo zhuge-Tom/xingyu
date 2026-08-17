@@ -730,94 +730,6 @@
     });
   })();
 
-  /* ---------------- 星际信笺（localStorage 留言） ---------------- */
-  const commentsMount = document.getElementById("comments-mount");
-  if (commentsMount) {
-    const slug = (location.pathname.split("/").pop() || "page").replace(/\.html?$/, "");
-    const KEY = "starisle-letters-" + slug;
-
-    const sec = document.createElement("section");
-    sec.className = "comments prose-card";
-    sec.innerHTML =
-      '<h2 class="comments-title">🛰 星际信笺</h2>' +
-      '<p class="comments-tip">信笺只保存在你自己的浏览器里，像一封写给未来自己的信。</p>' +
-      '<form class="comment-form">' +
-      '<input class="c-name" type="text" maxlength="20" placeholder="署名（可选，默认「旅行者」）">' +
-      '<textarea class="c-text" required maxlength="500" placeholder="写点什么，向这颗星球广播…"></textarea>' +
-      '<button type="submit" class="comment-send">发射信号</button>' +
-      "</form>" +
-      '<ul class="comment-list"></ul>';
-    commentsMount.appendChild(sec);
-
-    const form = sec.querySelector(".comment-form");
-    const nameInput = sec.querySelector(".c-name");
-    const textInput = sec.querySelector(".c-text");
-    const list = sec.querySelector(".comment-list");
-
-    function load() {
-      try { return JSON.parse(localStorage.getItem(KEY)) || []; }
-      catch (e) { return []; }
-    }
-    function save(items) { localStorage.setItem(KEY, JSON.stringify(items)); }
-
-    function renderComments() {
-      const items = load();
-      list.innerHTML = "";
-      if (!items.length) {
-        const li = document.createElement("li");
-        li.className = "comment-empty";
-        li.textContent = "这里还很安静，来做第一个发射信号的人吧。";
-        list.appendChild(li);
-        return;
-      }
-      items.forEach(function (it, i) {
-        const li = document.createElement("li");
-        li.className = "comment-item";
-        const head = document.createElement("div");
-        head.className = "comment-head";
-        const who = document.createElement("strong");
-        who.textContent = it.n || "旅行者";
-        const when = document.createElement("span");
-        when.textContent = new Date(it.d).toLocaleString("zh-CN", {
-          year: "numeric", month: "2-digit", day: "2-digit",
-          hour: "2-digit", minute: "2-digit",
-        });
-        head.appendChild(who); head.appendChild(when);
-        const body = document.createElement("p");
-        body.textContent = it.t;
-        const del = document.createElement("button");
-        del.className = "comment-del";
-        del.type = "button";
-        del.setAttribute("aria-label", "删除这条信笺");
-        del.textContent = "✕";
-        del.addEventListener("click", function () {
-          const arr = load();
-          arr.splice(i, 1);
-          save(arr);
-          renderComments();
-        });
-        li.appendChild(head); li.appendChild(body); li.appendChild(del);
-        list.appendChild(li);
-      });
-    }
-
-    form.addEventListener("submit", function (e) {
-      e.preventDefault();
-      const t = textInput.value.trim();
-      if (!t) return;
-      const arr = load();
-      arr.unshift({
-        n: nameInput.value.trim().slice(0, 20),
-        t: t.slice(0, 500),
-        d: Date.now(),
-      });
-      save(arr);
-      textInput.value = "";
-      renderComments();
-    });
-
-    renderComments();
-  }
 })();
 
 /* ============================================================
@@ -863,9 +775,58 @@
     }
   }
 
+  /* ---------------- 上一篇 / 下一篇：封面预览卡片 ---------------- */
+  const postNav = document.querySelector(".post-nav");
+  if (postNav && posts.length > 1) {
+    const file = location.pathname.split("/").pop();
+    const idx = posts.findIndex(function (p) { return p.url.split("/").pop() === file; });
+    if (idx !== -1) {
+      // posts 按日期倒序：上一篇 = 更新的（idx-1），下一篇 = 更早的（idx+1）
+      const older = posts[idx + 1] || null;
+      const newer = posts[idx - 1] || null;
+      const cards = [];
+      function makeCard(post, label) {
+        const a = document.createElement("a");
+        a.className = "post-nav-card";
+        a.href = ROOT + post.url;
+        const img = document.createElement("img");
+        img.src = ROOT + post.cover;
+        img.alt = "";
+        img.loading = "lazy";
+        const info = document.createElement("div");
+        info.className = "pnc-info";
+        const lab = document.createElement("span");
+        lab.className = "pnc-label";
+        lab.textContent = label;
+        const ti = document.createElement("span");
+        ti.className = "pnc-title";
+        ti.textContent = post.title;
+        info.appendChild(lab);
+        info.appendChild(ti);
+        a.appendChild(img);
+        a.appendChild(info);
+        return a;
+      }
+      if (newer) cards.push(makeCard(newer, "← 上一篇 · " + newer.date));
+      if (older) cards.push(makeCard(older, "下一篇 · " + older.date + " →"));
+      if (cards.length === 1) cards[0].classList.add("single");
+      const grid = document.createElement("div");
+      grid.className = "post-nav-cards";
+      cards.forEach(function (c) { grid.appendChild(c); });
+      postNav.classList.add("post-nav-enhanced");
+      postNav.innerHTML = "";
+      postNav.appendChild(grid);
+      const home = document.createElement("a");
+      home.className = "post-nav-home";
+      home.href = ROOT + "index.html";
+      home.textContent = "← 返回首页";
+      postNav.appendChild(home);
+    }
+  }
+
   /* ---------------- 相关文章推荐 ---------------- */
-  const mount = document.getElementById("comments-mount");
-  if (mount && posts.length) {
+  const articleCard = document.querySelector(".prose-wrap .prose-card");
+  if (articleCard && posts.length) {
     const file = location.pathname.split("/").pop();
     const cur = posts.find(function (p) { return p.url.split("/").pop() === file; });
     if (cur) {
@@ -880,7 +841,7 @@
         sec.className = "related prose-card";
         const h = document.createElement("h2");
         h.className = "comments-title";
-        h.textContent = "🧭 继续航行";
+        h.textContent = "继续航行";
         const ul = document.createElement("ul");
         ul.className = "related-list";
         picks.forEach(function (p) {
@@ -903,7 +864,7 @@
         });
         sec.appendChild(h);
         sec.appendChild(ul);
-        mount.parentNode.insertBefore(sec, mount);
+        articleCard.parentNode.insertBefore(sec, articleCard.nextSibling);
       }
     }
   }
@@ -995,5 +956,196 @@
       b.classList.add("open");
       document.body.style.overflow = "hidden";
     });
+  });
+})();
+
+/* ============================================================
+   星际跃迁进场：经首页「卡片星尘转场」跳转而来的页面，
+   全屏星尘（衔接上一页结尾的星海）汇聚成文章容器，
+   容器同步由模糊变清晰，完成一次丝滑的跨页衔接。
+   直达 / 刷新的访客不受影响（无跃迁标记）。
+   ============================================================ */
+(function () {
+  "use strict";
+
+  let warp = false;
+  try {
+    warp = sessionStorage.getItem("starisle-warp") === "1";
+    sessionStorage.removeItem("starisle-warp");
+  } catch (e) {}
+  if (!warp) return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  const card = document.querySelector(".prose-card");
+  if (!card) return;
+
+  const MOBILE = window.matchMedia("(max-width: 640px)").matches;
+  const N = MOBILE ? 2200 : 8000;        // 汇聚粒子数（密集铺满容器）
+  const DUR = 560;                       // 收拢浮动时长
+
+  function rand(a, b) { return a + Math.random() * (b - a); }
+  function starColor() {
+    const k = Math.random();
+    if (k < 0.08) return [255, 212, 130];
+    if (k < 0.20) return [168, 198, 255];
+    return [235, 240, 255];
+  }
+
+  /* 直接进入整页模糊切换：加 no-anim 跳过透明度淡入（避免黑屏相位；
+     该类保留不移除，清理内联样式时不会复活进场动画 —— 修复闪烁） */
+  document.body.classList.add("no-anim");
+  document.body.style.transition = "none";
+  document.body.style.filter = "blur(6px)";
+  card.style.transition = "none";
+  card.style.filter = "blur(18px)";
+  card.style.opacity = "0.15";
+  requestAnimationFrame(function () {
+    requestAnimationFrame(function () {
+      document.body.style.transition = "filter 0.7s ease-out";
+      document.body.style.filter = "blur(0px)";
+      card.style.transition = "filter 0.9s ease-out, opacity 0.9s ease-out";
+      card.style.filter = "blur(0px)";
+      card.style.opacity = "1";
+      setTimeout(function () {
+        document.body.style.transition = "";
+        document.body.style.filter = "";
+        card.style.transition = "";
+        card.style.filter = "";
+        card.style.opacity = "";
+      }, 1000);
+    });
+  });
+
+  /* 目标点：容器可见部分密铺（头图区继承头图像素色） */
+  const rect = card.getBoundingClientRect();
+  const vx0 = Math.max(rect.left, 0), vx1 = Math.min(rect.right, window.innerWidth);
+  const vy0 = Math.max(rect.top, 0);
+  const vy1 = window.innerHeight;   // 容器矩形（星尘填充域）一直延伸到页面底部
+  if (vx1 - vx0 < 40 || vy1 - vy0 < 40) return;
+
+  let heroPixels = null, hgx = 0, hgy = 0, heroRect = null;
+  const heroImg = card.querySelector(".post-hero img");
+  if (heroImg && heroImg.complete && heroImg.naturalWidth > 0) {
+    try {
+      hgx = 56; hgy = 30;
+      const c = document.createElement("canvas");
+      c.width = hgx; c.height = hgy;
+      const g = c.getContext("2d", { willReadFrequently: true });
+      g.drawImage(heroImg, 0, 0, hgx, hgy);
+      heroPixels = g.getImageData(0, 0, hgx, hgy).data;
+      heroRect = heroImg.getBoundingClientRect();
+    } catch (e) { heroPixels = null; }
+  }
+  function heroColorAt(x, y) {
+    if (!heroPixels || !heroRect) return null;
+    if (x < heroRect.left || x > heroRect.right || y < heroRect.top || y > heroRect.bottom) return null;
+    const gx = Math.min(hgx - 1, Math.floor((x - heroRect.left) / heroRect.width * hgx));
+    const gy = Math.min(hgy - 1, Math.floor((y - heroRect.top) / heroRect.height * hgy));
+    const i = (gy * hgx + gx) * 4;
+    if (heroPixels[i + 3] < 40) return null;
+    let r = heroPixels[i], gr = heroPixels[i + 1], b = heroPixels[i + 2];
+    const lum = 0.299 * r + 0.587 * gr + 0.114 * b;
+    if (lum > 2 && lum < 72) {
+      const f = Math.min(2.6, 72 / lum);
+      r = Math.min(255, r * f); gr = Math.min(255, gr * f); b = Math.min(255, b * f);
+    }
+    return [r, gr, b];
+  }
+
+  const visW = vx1 - vx0, visH = vy1 - vy0;
+  const gap = Math.sqrt(visW * visH / N) * 1.08;
+  // 起点就在目标点旁数像素：与上一页结尾组装出的星尘容器完全重合
+  // （跳转前后粒子位置一致），落地后只做轻微收拢浮动，随页面锐化一同淡出
+  const parts = [];
+  const rgb = function (c) { return "rgb(" + (c[0] | 0) + "," + (c[1] | 0) + "," + (c[2] | 0) + ")"; };
+  for (let y = vy0 + gap / 2; y < vy1; y += gap) {
+    for (let x = vx0 + gap / 2; x < vx1; x += gap) {
+      const tx = x + rand(-gap / 2, gap / 2), ty = y + rand(-gap / 2, gap / 2);
+      const c = heroColorAt(tx, ty) || starColor();
+      const roll = Math.random();
+      parts.push({
+        fx: tx + rand(-8, 8), fy: ty + rand(-8, 8),
+        tx: tx, ty: ty,
+        delay: rand(0, 120),
+        dur: rand(320, 560),
+        size: roll < 0.95 ? rand(0.7, 1.6) : rand(1.6, 2.2),
+        c: rgb(c),
+        baseA: rand(0.35, 0.9),
+        twS: rand(3, 9), twP: rand(0, Math.PI * 2),
+      });
+    }
+  }
+
+  /* 全屏画布 */
+  const fx = document.createElement("canvas");
+  fx.id = "fx-canvas";
+  document.body.appendChild(fx);
+  const ctx = fx.getContext("2d");
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    fx.width = window.innerWidth * dpr;
+    fx.height = window.innerHeight * dpr;
+    fx.style.width = window.innerWidth + "px";
+    fx.style.height = window.innerHeight + "px";
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  resize();
+  const W = window.innerWidth, H = window.innerHeight;
+
+  const t0 = performance.now();
+  let raf = 0;
+  function frame(now) {
+    const t = now - t0;
+    ctx.clearRect(0, 0, W, H);
+    ctx.globalCompositeOperation = "lighter";
+
+    // 与页面锐化同步淡出：星尘「化入」清晰的容器（350→950ms，对齐 blur 0.9s）
+    let outFade = 1;
+    if (t > 350) outFade = Math.max(0, 1 - (t - 350) / 600);
+
+    for (let i = 0; i < parts.length; i++) {
+      const p = parts[i];
+      const lt = t - p.delay;
+      let x, y, a;
+      const tw = 0.72 + 0.28 * Math.sin(now / 1000 * p.twS + p.twP);
+      if (lt < 0) {
+        x = p.fx; y = p.fy;
+        a = p.baseA * tw * outFade;
+      } else {
+        const k = Math.min(1, lt / p.dur);
+        const e = 1 - Math.pow(1 - k, 2.3);           // 先快后缓地汇入
+        x = p.fx + (p.tx - p.fx) * e;
+        y = p.fy + (p.ty - p.fy) * e;
+        a = p.baseA * tw * outFade;
+      }
+      if (a < 0.03) continue;
+      ctx.globalAlpha = a;
+      ctx.fillStyle = p.c;
+      const s = p.size;
+      if (s < 1.7) ctx.fillRect(x - s / 2, y - s / 2, s, s);
+      else { ctx.beginPath(); ctx.arc(x, y, s, 0, 6.2832); ctx.fill(); }
+    }
+
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = "source-over";
+
+    if (t < 1020) raf = requestAnimationFrame(frame);
+    else { cancelAnimationFrame(raf); fx.remove(); }
+  }
+  raf = requestAnimationFrame(frame);
+
+  // 兜底清理：标签页后台时 rAF 会被节流，用定时器确保画布一定移除
+  setTimeout(function () {
+    cancelAnimationFrame(raf);
+    if (fx && fx.parentNode) fx.remove();
+  }, 1500);
+
+  // 返回键（bfcache 恢复）时立即清干净内联样式与画布
+  window.addEventListener("pageshow", function (e) {
+    if (!e.persisted) return;
+    cancelAnimationFrame(raf);
+    if (fx && fx.parentNode) fx.remove();
+    document.body.style.transition = ""; document.body.style.filter = "";
+    card.style.transition = ""; card.style.filter = ""; card.style.opacity = "";
   });
 })();

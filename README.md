@@ -34,17 +34,28 @@ posts/              文章
 css/style.css       样式
 js/                 stars.js（星空引擎+交互）/ posts-data.js（文章索引）/ constellations.js（星图）
 images/posts/       文章配图
-sw.js               Service Worker
+images/music/       背景音乐（鳥の詩 · Lia）
+tools/              build.js / new-post.js（零依赖构建脚本）
+sw.js               Service Worker（资源列表由构建生成）
 manifest.webmanifest / icon.svg   PWA
 feed.xml / sitemap.xml / robots.txt   订阅与 SEO
 ```
 
-## 新增文章
+## 新增文章（两条命令）
 
-1. 在 `posts/` 下新建 HTML（复制现有文章改内容即可）；
-2. 在 `js/posts-data.js` 顶部按日期倒序加一条；
-3. 在 `index.html` 文章网格加一张卡片；
-4. 同步 `feed.xml`、`sitemap.xml`，并把新文件加进 `sw.js` 的 `ASSETS`（版本号 +1）。
+```bash
+# 1. 生成文章模板并自动登记（--slug/--date/--excerpt 可选）
+npm run new -- "文章标题" --tag AI --emoji 🖥️
+
+# 2. 写完正文、放好封面图后再跑一次
+npm run build
+```
+
+`npm run build` 会自动完成：首页标签栏与文章卡片、`feed.xml`、`sitemap.xml`、
+`sw.js` 预缓存列表与版本号、全站 css/js 的 `?v=` 刷新，并校验文件是否齐全。
+
+手工改动约定：`index.html` 与 `sw.js` 里标注「由 npm run build 生成」的区块不要手改，
+下次构建会覆盖；文章元数据统一维护在 `js/posts-data.js`（`cover` 字段为封面图路径）。
 
 ---
 

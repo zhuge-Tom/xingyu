@@ -17,7 +17,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="canonical" href="https://zhuge-tom.github.io/xingyu/">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="css/style.css?v=20260728">
+  <link rel="stylesheet" href="css/style.css?v=202608170609">
 </head>
 <body>
   <canvas id="sky"></canvas>
@@ -67,15 +67,18 @@
       <h2 class="section-title">🌠 最新文章</h2>
       <p class="section-desc">星光落在纸上，便成了文字。</p>
 
+      <!-- FILTER:START（由 npm run build 生成，勿手改） -->
       <div class="filter-bar" aria-label="按标签筛选文章">
         <button class="filter-btn active" data-tag="all">全部</button>
         <button class="filter-btn" data-tag="AI">AI</button>
-        <button class="filter-btn" data-tag="linux">linux</button>
         <button class="filter-btn" data-tag="github">github</button>
+        <button class="filter-btn" data-tag="linux">linux</button>
         <button class="filter-btn" data-tag="cat">cat</button>
       </div>
+      <!-- FILTER:END -->
 
       <div class="post-grid">
+        <!-- POSTS:START（由 npm run build 生成，勿手改） -->
         <article class="post-card fade-in" data-tag="AI">
           <div class="post-cover" aria-hidden="true">🖥️<img src="images/covers/cloud-gpu.webp" alt="" loading="lazy"></div>
           <div class="post-body">
@@ -88,7 +91,6 @@
             <a class="read-more" href="posts/cloud-gpu.html">阅读全文</a>
           </div>
         </article>
-
         <article class="post-card fade-in" data-tag="github">
           <div class="post-cover" aria-hidden="true">🐙<img src="images/covers/hugo-github.webp" alt="" loading="lazy"></div>
           <div class="post-body">
@@ -101,7 +103,6 @@
             <a class="read-more" href="posts/hugo-github.html">阅读全文</a>
           </div>
         </article>
-
         <article class="post-card fade-in" data-tag="linux">
           <div class="post-cover" aria-hidden="true">🐉<img src="images/covers/kali-pentest.avif" alt="" loading="lazy"></div>
           <div class="post-body">
@@ -114,7 +115,6 @@
             <a class="read-more" href="posts/kali-pentest.html">阅读全文</a>
           </div>
         </article>
-
         <article class="post-card fade-in" data-tag="AI">
           <div class="post-cover" aria-hidden="true">🧠<img src="images/covers/ai-learning.avif" alt="" loading="lazy"></div>
           <div class="post-body">
@@ -127,7 +127,6 @@
             <a class="read-more" href="posts/ai-learning.html">阅读全文</a>
           </div>
         </article>
-
         <article class="post-card fade-in" data-tag="cat">
           <div class="post-cover" aria-hidden="true">🚂<img src="images/covers/starlight-train.jpg" alt="" loading="lazy"></div>
           <div class="post-body">
@@ -140,6 +139,7 @@
             <a class="read-more" href="posts/starlight-train.html">阅读全文</a>
           </div>
         </article>
+        <!-- POSTS:END -->
       </div>
     </main>
 
@@ -159,9 +159,10 @@
   </div>
 
   <button class="back-top" aria-label="回到顶部">↑</button>
-  <script src="js/posts-data.js"></script>
-  <script src="js/stars.js"></script>
-  <script src="js/music-config.js?v=fff6d4c"></script>
-  <script src="js/music-player.js?v=fff6d4c"></script>
+  <script src="js/posts-data.js?v=202608170609"></script>
+  <script src="js/stars.js?v=202608170609"></script>
+  <script src="js/cover-transition.js?v=202608170609"></script>
+  <script src="js/music-config.js?v=202608170609"></script>
+  <script src="js/music-player.js?v=202608170609"></script>
 </body>
 </html>

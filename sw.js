@@ -1,47 +1,50 @@
 /* ============================================================
    星屿 Service Worker
    策略：缓存优先、后台静默更新（stale-while-revalidate）。
-   改版后把 CACHE 版本号 +1，旧缓存会在 activate 时清掉。
+   CACHE 版本号与下方 ASSETS 列表由 `npm run build` 自动生成。
    ============================================================ */
-const CACHE = "starisle-v6";
+const CACHE = "starisle-202608170609";
 
+// ASSETS:START（由 npm run build 生成，勿手改）
 const ASSETS = [
   "./",
-  "./index.html",
+  "./404.html",
+  "./about.html",
   "./archive.html",
   "./constellations.html",
-  "./friend.html",
-  "./about.html",
-  "./404.html",
   "./css/style.css",
-  "./js/stars.js",
-  "./js/music-config.js",
-  "./js/music-player.js",
-  "./js/posts-data.js",
-  "./js/constellations.js",
-  "./posts/cloud-gpu.html",
-  "./posts/hugo-github.html",
-  "./posts/kali-pentest.html",
-  "./posts/ai-learning.html",
-  "./posts/starlight-train.html",
+  "./friend.html",
   "./icon.svg",
-  "./manifest.webmanifest",
-  "./images/posts/1a.webp",
-  "./images/posts/1b.webp",
-  "./images/posts/a.png",
-  "./images/posts/b.png",
-  "./images/posts/cc.webp",
-  "./images/posts/d.webp",
-  "./images/posts/e.webp",
-  "./images/posts/f.png",
-  "./images/posts/PyTorch2.jpg",
-  "./images/posts/chenxi.webp",
+  "./images/covers/ai-learning.avif",
   "./images/covers/cloud-gpu.webp",
   "./images/covers/hugo-github.webp",
   "./images/covers/kali-pentest.avif",
-  "./images/covers/ai-learning.avif",
   "./images/covers/starlight-train.jpg",
+  "./images/posts/1a.webp",
+  "./images/posts/1b.webp",
+  "./images/posts/PyTorch2.jpg",
+  "./images/posts/a.png",
+  "./images/posts/b.png",
+  "./images/posts/cc.webp",
+  "./images/posts/chenxi.webp",
+  "./images/posts/d.webp",
+  "./images/posts/e.webp",
+  "./images/posts/f.png",
+  "./index.html",
+  "./js/constellations.js",
+  "./js/cover-transition.js",
+  "./js/music-config.js",
+  "./js/music-player.js",
+  "./js/posts-data.js",
+  "./js/stars.js",
+  "./manifest.webmanifest",
+  "./posts/ai-learning.html",
+  "./posts/cloud-gpu.html",
+  "./posts/hugo-github.html",
+  "./posts/kali-pentest.html",
+  "./posts/starlight-train.html",
 ];
+// ASSETS:END
 
 self.addEventListener("install", function (e) {
   e.waitUntil(
