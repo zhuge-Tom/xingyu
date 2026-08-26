@@ -5,7 +5,7 @@
 ## 特性
 
 - 🌌 Canvas 动态星空：三层视差、真实星座轮流点亮、随机流星、漂移星云、点击星尘爆发
-- 🗺 星图页：12 个星座互动图鉴（按真实视星等绘制）
+- 🗺 星图页：散落的星星，通往游戏与映像
 - 🔍 全站搜索（快捷键 `/`）、标签筛选、时间轴归档
 - 📖 文章页：阅读进度条、目录、代码高亮 + 复制、图片灯箱、本地留言板「星际信笺」
 - 🌠 首页彩蛋「许个愿」、页脚实时月相、访问统计
@@ -32,7 +32,7 @@ about.html          关于
 404.html            迷失在星海
 posts/              文章
 css/style.css       样式
-js/                 stars.js（星空引擎+交互）/ posts-data.js（文章索引）/ constellations.js（星图）
+js/                 stars.js / night-cinema.js / constellations.js / posts-data.js
 images/posts/       文章配图
 images/music/       背景音乐（鳥の詩 · Lia）
 tools/              build.js / new-post.js（零依赖构建脚本）
@@ -45,7 +45,7 @@ feed.xml / sitemap.xml / robots.txt   订阅与 SEO
 
 ```bash
 # 1. 生成文章模板并自动登记（--slug/--date/--excerpt 可选）
-npm run new -- "文章标题" --tag AI --emoji 🖥️
+npm run new -- "文章标题" --tag AI
 
 # 2. 写完正文、放好封面图后再跑一次
 npm run build

@@ -78,7 +78,7 @@ function genCards(posts) {
   return posts.map((p) => {
     const rows = [
       '<article class="post-card fade-in" data-tag="' + esc(p.tag) + '">',
-      '  <div class="post-cover" aria-hidden="true">' + p.emoji + '<img src="' + esc(p.cover) + '" alt="" loading="lazy"></div>',
+      '  <div class="post-cover" aria-hidden="true"><img src="' + esc(p.cover) + '" alt="" loading="lazy"></div>',
       '  <div class="post-body">',
       '    <div class="post-meta">',
       "      <span>" + esc(p.date) + "</span>",
@@ -145,7 +145,7 @@ function buildFeed(posts) {
 
 function buildSitemap(posts) {
   const today = STAMP.slice(0, 8).replace(/(\d{4})(\d{2})(\d{2})/, "$1-$2-$3");
-  const staticPages = ["", "archive.html", "constellations.html", "friend.html", "about.html"];
+  const staticPages = ["", "archive.html", "constellations.html", "friend.html", "about.html", "coming.html"];
   const urls = staticPages.map((pg) =>
     "  <url><loc>" + SITE + "/" + pg + "</loc><lastmod>" + today + "</lastmod></url>"
   ).concat(posts.map((p) =>
@@ -174,7 +174,7 @@ function buildSW() {
   // 预缓存规则：页面/样式/脚本/图片；排除 og 分享图（爬虫专用）与音频（体积大，播放时运行时缓存）
   const SKIP = (f) =>
     f.startsWith("tools/") || f.startsWith("node_modules/") ||
-    f.includes("/og/") || /\.(mp3|flac|ogg|m4a|wav)$/.test(f);
+    f.includes("/og/") || /\.(mp3|flac|ogg|m4a|wav|mp4|webm)$/.test(f);
 
   const files = walk(ROOT, []).filter((f) => {
     if (SKIP(f)) return false;
@@ -195,8 +195,7 @@ function buildSW() {
 
 /* ---------------- 4. 刷新 HTML 内静态资源 ?v= ---------------- */
 function bumpVersions() {
-  const htmlFiles = ["index.html", "archive.html", "constellations.html", "friend.html", "about.html", "404.html",
-    ...fs.readdirSync(path.join(ROOT, "posts")).filter((f) => f.endsWith(".html")).map((f) => "posts/" + f)];
+  const htmlFiles = walk(ROOT, []).filter((f) => f.endsWith(".html") && !f.startsWith("tools/"));
   // 已带 ?v= 的刷新；没带的（如 stars.js / posts-data.js）补上，杜绝浏览器缓存旧脚本
   const RE = /((?:\.\.\/)?(?:css|js)\/[A-Za-z0-9_-]+\.(?:css|js))(\?v=[A-Za-z0-9._-]*)?/g;
   let n = 0;

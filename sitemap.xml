@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- 站点地址：https://zhuge-tom.github.io/xingyu （若日后绑定自定义域名，全局替换此地址） -->
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://zhuge-tom.github.io/xingyu/</loc><lastmod>2026-08-17</lastmod></url>
-  <url><loc>https://zhuge-tom.github.io/xingyu/archive.html</loc><lastmod>2026-08-17</lastmod></url>
-  <url><loc>https://zhuge-tom.github.io/xingyu/constellations.html</loc><lastmod>2026-08-17</lastmod></url>
-  <url><loc>https://zhuge-tom.github.io/xingyu/friend.html</loc><lastmod>2026-08-17</lastmod></url>
-  <url><loc>https://zhuge-tom.github.io/xingyu/about.html</loc><lastmod>2026-08-17</lastmod></url>
+  <url><loc>https://zhuge-tom.github.io/xingyu/</loc><lastmod>2026-08-27</lastmod></url>
+  <url><loc>https://zhuge-tom.github.io/xingyu/archive.html</loc><lastmod>2026-08-27</lastmod></url>
+  <url><loc>https://zhuge-tom.github.io/xingyu/constellations.html</loc><lastmod>2026-08-27</lastmod></url>
+  <url><loc>https://zhuge-tom.github.io/xingyu/friend.html</loc><lastmod>2026-08-27</lastmod></url>
+  <url><loc>https://zhuge-tom.github.io/xingyu/about.html</loc><lastmod>2026-08-27</lastmod></url>
+  <url><loc>https://zhuge-tom.github.io/xingyu/coming.html</loc><lastmod>2026-08-27</lastmod></url>
   <url><loc>https://zhuge-tom.github.io/xingyu/posts/cloud-gpu.html</loc><lastmod>2025-12-30</lastmod></url>
   <url><loc>https://zhuge-tom.github.io/xingyu/posts/hugo-github.html</loc><lastmod>2025-12-13</lastmod></url>
   <url><loc>https://zhuge-tom.github.io/xingyu/posts/kali-pentest.html</loc><lastmod>2025-11-27</lastmod></url>

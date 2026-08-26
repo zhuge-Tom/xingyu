@@ -209,8 +209,12 @@
     });
   }
 
+  let skyPaused = document.body.classList.contains("cinema-lock")
+    || document.documentElement.classList.contains("cinema-on");
+  let skyRaf = 0;
+
   function scheduleMeteor() {
-    if (!reduceMotion) spawnMeteor();
+    if (!skyPaused && !reduceMotion) spawnMeteor();
     setTimeout(scheduleMeteor, rand(3000, 9000));
   }
 
@@ -225,6 +229,7 @@
   /* ---------------- 绘制 ---------------- */
   let t = 0;
   function draw() {
+    if (skyPaused) return;
     t += 0.016;
     ctx.clearRect(0, 0, W, H);
 
@@ -320,8 +325,21 @@
       ctx.fill();
     }
 
-    requestAnimationFrame(draw);
+    skyRaf = requestAnimationFrame(draw);
   }
+
+  window.__starSky = {
+    pause: function () {
+      skyPaused = true;
+      if (skyRaf) cancelAnimationFrame(skyRaf);
+      skyRaf = 0;
+    },
+    resume: function () {
+      if (!skyPaused) return;
+      skyPaused = false;
+      skyRaf = requestAnimationFrame(draw);
+    }
+  };
 
   /* ---------------- 事件 ---------------- */
   window.addEventListener("resize", resize);
@@ -357,7 +375,7 @@
   });
 
   resize();
-  requestAnimationFrame(draw);
+  if (!skyPaused) skyRaf = requestAnimationFrame(draw);
   setTimeout(scheduleMeteor, 1500);
 })();
 
@@ -878,30 +896,8 @@
   const btn = document.getElementById("wish-btn");
   if (!btn) return;
 
-  const MSGS = [
-    "🌠 流星雨来了，快许愿！",
-    "🌠 听说对着流星许的愿，会被宇宙记住",
-    "🌠 这一场，只为你落下",
-    "🌠 愿望已广播至 25 光年外",
-  ];
-
-  function toast(msg) {
-    let el = document.querySelector(".toast");
-    if (!el) {
-      el = document.createElement("div");
-      el.className = "toast";
-      el.setAttribute("role", "status");
-      document.body.appendChild(el);
-    }
-    el.textContent = msg;
-    el.classList.add("show");
-    clearTimeout(el._t);
-    el._t = setTimeout(function () { el.classList.remove("show"); }, 2600);
-  }
-
   btn.addEventListener("click", function () {
     if (window.__meteorShower) window.__meteorShower(12);
-    toast(MSGS[Math.floor(Math.random() * MSGS.length)]);
   });
 })();
 

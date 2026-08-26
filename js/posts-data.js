@@ -3,11 +3,11 @@
    搜索、归档、统计、首页卡片、feed、sitemap 都读这里。
 
    推荐用脚本维护：
-     npm run new -- "文章标题" --tag AI --emoji 🖥️
-     npm run build          # 生成首页卡片 / feed.xml / sitemap.xml / sw.js
-   也可以手工编辑，字段如下（url/cover 相对于站点根目录）：
-     title  标题   date 日期 YYYY-MM-DD   tag 标签   emoji 封面兜底图标
-     url    文章路径  cover 封面图路径   excerpt 摘要（列表与 feed 共用）
+      npm run new -- "文章标题" --tag AI
+      npm run build          # 生成首页卡片 / feed.xml / sitemap.xml / sw.js
+    也可以手工编辑，字段如下（url/cover 相对于站点根目录）：
+      title  标题   date 日期 YYYY-MM-DD   tag 标签
+      url    文章路径  cover 封面图路径   excerpt 摘要（列表与 feed 共用）
    ============================================================ */
 window.STAR_POSTS = [
   {

@@ -17,10 +17,23 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="canonical" href="https://zhuge-tom.github.io/xingyu/">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="css/style.css?v=202608171338">
+  <link rel="stylesheet" href="css/style.css?v=202608270400">
+  <script>if(!location.hash)document.documentElement.classList.add("cinema-on");</script>
 </head>
 <body>
   <canvas id="sky"></canvas>
+
+  <section id="night-cinema" class="night-cinema" aria-label="夜空映画">
+    <video class="cinema-video" muted loop playsinline preload="none" disablepictureinpicture></video>
+    <div class="cinema-stage" aria-hidden="true">
+      <div class="cinema-aurora"></div>
+      <div class="cinema-haze"></div>
+      <div class="cinema-moon"></div>
+      <div class="cinema-stars"></div>
+      <div class="cinema-petals"></div>
+      <div class="cinema-grain"></div>
+    </div>
+  </section>
 
   <div class="page">
     <!-- 导航 -->
@@ -40,16 +53,13 @@
       </div>
     </nav>
 
-    <!-- 英雄区 -->
     <header class="hero">
-      <div class="moon" aria-hidden="true"></div>
       <h1 class="hero-title">在星海之间，写下微光</h1>
-      <p class="hero-sub">这里是「星屿」——一座漂浮在深空中的小岛。<br>记录代码、生活，以及每一次仰望星空的时刻。</p>
+      <p class="hero-sub">笔记、代码，偶尔看天。</p>
       <div class="hero-actions">
-        <a class="hero-cta" href="#posts">✨ 开始阅读</a>
-        <button class="hero-cta" type="button" id="wish-btn">🌠 许个愿</button>
+        <a class="hero-cta" href="#posts">开始阅读</a>
+        <button class="hero-cta" type="button" id="wish-btn">许个愿</button>
       </div>
-      <div class="scroll-hint" aria-hidden="true">⌄</div>
     </header>
 
     <!-- 航行统计 -->
@@ -64,7 +74,7 @@
 
     <!-- 文章列表 -->
     <main class="section" id="posts">
-      <h2 class="section-title">🌠 最新文章</h2>
+      <h2 class="section-title">最新文章</h2>
       <p class="section-desc">星光落在纸上，便成了文字。</p>
 
       <!-- FILTER:START（由 npm run build 生成，勿手改） -->
@@ -80,7 +90,7 @@
       <div class="post-grid">
         <!-- POSTS:START（由 npm run build 生成，勿手改） -->
         <article class="post-card fade-in" data-tag="AI">
-          <div class="post-cover" aria-hidden="true">🖥️<img src="images/covers/cloud-gpu.webp" alt="" loading="lazy"></div>
+          <div class="post-cover" aria-hidden="true"><img src="images/covers/cloud-gpu.webp" alt="" loading="lazy"></div>
           <div class="post-body">
             <div class="post-meta">
               <span>2025-12-30</span>
@@ -92,7 +102,7 @@
           </div>
         </article>
         <article class="post-card fade-in" data-tag="github">
-          <div class="post-cover" aria-hidden="true">🐙<img src="images/covers/hugo-github.webp" alt="" loading="lazy"></div>
+          <div class="post-cover" aria-hidden="true"><img src="images/covers/hugo-github.webp" alt="" loading="lazy"></div>
           <div class="post-body">
             <div class="post-meta">
               <span>2025-12-13</span>
@@ -104,7 +114,7 @@
           </div>
         </article>
         <article class="post-card fade-in" data-tag="linux">
-          <div class="post-cover" aria-hidden="true">🐉<img src="images/covers/kali-pentest.avif" alt="" loading="lazy"></div>
+          <div class="post-cover" aria-hidden="true"><img src="images/covers/kali-pentest.avif" alt="" loading="lazy"></div>
           <div class="post-body">
             <div class="post-meta">
               <span>2025-11-27</span>
@@ -116,7 +126,7 @@
           </div>
         </article>
         <article class="post-card fade-in" data-tag="AI">
-          <div class="post-cover" aria-hidden="true">🧠<img src="images/covers/ai-learning.avif" alt="" loading="lazy"></div>
+          <div class="post-cover" aria-hidden="true"><img src="images/covers/ai-learning.avif" alt="" loading="lazy"></div>
           <div class="post-body">
             <div class="post-meta">
               <span>2025-11-20</span>
@@ -128,7 +138,7 @@
           </div>
         </article>
         <article class="post-card fade-in" data-tag="cat">
-          <div class="post-cover" aria-hidden="true">🚂<img src="images/covers/starlight-train.jpg" alt="" loading="lazy"></div>
+          <div class="post-cover" aria-hidden="true"><img src="images/covers/starlight-train.jpg" alt="" loading="lazy"></div>
           <div class="post-body">
             <div class="post-meta">
               <span>2025-11-20</span>
@@ -159,10 +169,11 @@
   </div>
 
   <button class="back-top" aria-label="回到顶部">↑</button>
-  <script src="js/posts-data.js?v=202608171338"></script>
-  <script src="js/stars.js?v=202608171338"></script>
-  <script src="js/cover-transition.js?v=202608171338"></script>
-  <script src="js/music-config.js?v=202608171338"></script>
-  <script src="js/music-player.js?v=202608171338"></script>
+  <script src="js/posts-data.js?v=202608270400"></script>
+  <script src="js/stars.js?v=202608270400"></script>
+  <script src="js/night-cinema.js?v=202608270400"></script>
+  <script src="js/cover-transition.js?v=202608270400"></script>
+  <script src="js/music-config.js?v=202608270400"></script>
+  <script src="js/music-player.js?v=202608270400"></script>
 </body>
 </html>
