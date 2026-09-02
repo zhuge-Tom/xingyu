@@ -17,14 +17,14 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="canonical" href="https://zhuge-tom.github.io/xingyu/">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="css/style.css?v=202608270400">
+  <link rel="stylesheet" href="css/style.css?v=202609030601">
   <script>if(!location.hash)document.documentElement.classList.add("cinema-on");</script>
 </head>
 <body>
   <canvas id="sky"></canvas>
 
   <section id="night-cinema" class="night-cinema" aria-label="夜空映画">
-    <video class="cinema-video" muted loop playsinline preload="none" disablepictureinpicture></video>
+    <video class="cinema-video" muted loop playsinline preload="none" disablepictureinpicture poster="media/night-cinema-poster.webp"><source src="media/night-cinema.mp4" type="video/mp4"></video>
     <div class="cinema-stage" aria-hidden="true">
       <div class="cinema-aurora"></div>
       <div class="cinema-haze"></div>
@@ -33,6 +33,12 @@
       <div class="cinema-petals"></div>
       <div class="cinema-grain"></div>
     </div>
+    <button class="cinema-hint" type="button" aria-label="向下滚动查看内容">
+      <svg viewBox="0 0 32 24" aria-hidden="true">
+        <path class="chevron chevron-1" d="M4 3l12 10L28 3"></path>
+        <path class="chevron chevron-2" d="M4 12l12 10L28 12"></path>
+      </svg>
+    </button>
   </section>
 
   <div class="page">
@@ -169,11 +175,11 @@
   </div>
 
   <button class="back-top" aria-label="回到顶部">↑</button>
-  <script src="js/posts-data.js?v=202608270400"></script>
-  <script src="js/stars.js?v=202608270400"></script>
-  <script src="js/night-cinema.js?v=202608270400"></script>
-  <script src="js/cover-transition.js?v=202608270400"></script>
-  <script src="js/music-config.js?v=202608270400"></script>
-  <script src="js/music-player.js?v=202608270400"></script>
+  <script src="js/posts-data.js?v=202609030601"></script>
+  <script src="js/stars.js?v=202609030601"></script>
+  <script src="js/night-cinema.js?v=202609030601"></script>
+  <script src="js/cover-transition.js?v=202609030601"></script>
+  <script src="js/music-config.js?v=202609030601"></script>
+  <script src="js/music-player.js?v=202609030601"></script>
 </body>
 </html>

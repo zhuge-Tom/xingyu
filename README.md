@@ -4,13 +4,14 @@
 
 ## 特性
 
+- 🎬 首页「夜空映画」视频封面：星空列车壁纸静音循环播放，配海报帧先行显示；底部下滑箭头点击进入正文
 - 🌌 Canvas 动态星空：三层视差、真实星座轮流点亮、随机流星、漂移星云、点击星尘爆发
 - 🗺 星图页：散落的星星，通往游戏与映像
 - 🔍 全站搜索（快捷键 `/`）、标签筛选、时间轴归档
 - 📖 文章页：阅读进度条、目录、代码高亮 + 复制、图片灯箱、本地留言板「星际信笺」
 - 🌠 首页彩蛋「许个愿」、页脚实时月相、访问统计
 - 📱 PWA：可安装、可离线（Service Worker 缓存优先）
-- ♿ 尊重 `prefers-reduced-motion`，键盘可访问
+- ♿ 尊重 `prefers-reduced-motion`，键盘可访问；`scrollbar-gutter: stable` 全站预留滚动条位置，封面开合零错位
 
 ## 本地预览
 
@@ -33,6 +34,7 @@ about.html          关于
 posts/              文章
 css/style.css       样式
 js/                 stars.js / night-cinema.js / constellations.js / posts-data.js
+media/              首页封面视频与海报（night-cinema.mp4 / night-cinema-poster.webp）
 images/posts/       文章配图
 images/music/       背景音乐（鳥の詩 · Lia）
 tools/              build.js / new-post.js（零依赖构建脚本）

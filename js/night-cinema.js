@@ -7,6 +7,7 @@
   const video = cinema.querySelector(".cinema-video");
   const stage = cinema.querySelector(".cinema-stage");
   const petalsBox = cinema.querySelector(".cinema-petals");
+  const hint = cinema.querySelector(".cinema-hint");
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const EASE = "transform 0.55s cubic-bezier(.22,.82,.2,1)";
   const TOP = 8;
@@ -19,6 +20,8 @@
   let lastT = 0;
   let vel = 0;
   let activeId = 0;
+  let hintTap = false;
+  let hintStart = null;
 
   function vh() { return window.innerHeight || 800; }
 
@@ -50,11 +53,25 @@
   }
 
   function ignore(el) {
-    return !!(el && el.closest && el.closest("a, input, textarea, .navbar, .star-music, .search-modal"));
+    return !!(el && el.closest && el.closest("a, input, textarea, .navbar, .star-music, .search-modal, .cinema-hint"));
+  }
+
+  function inHintRect(e) {
+    if (!hint) return false;
+    const r = hint.getBoundingClientRect();
+    return e.clientX >= r.left - 8 && e.clientX <= r.right + 8 &&
+      e.clientY >= r.top - 8 && e.clientY <= r.bottom + 8;
   }
 
   function onDown(e) {
     if (e.pointerType === "mouse" && e.button !== 0) return;
+    if (inHintRect(e)) {
+      hintTap = true;
+      hintStart = { x: e.clientX, y: e.clientY };
+      return;
+    }
+    hintTap = false;
+    hintStart = null;
     if (ignore(e.target)) return;
     if (!open && window.scrollY > TOP) return;
     dragging = true;
@@ -71,6 +88,13 @@
   }
 
   function onMove(e) {
+    if (hintTap) {
+      if (hintStart && Math.abs(e.clientX - hintStart.x) + Math.abs(e.clientY - hintStart.y) > 12) {
+        hintTap = false;
+        hintStart = null;
+      }
+      return;
+    }
     if (!dragging) return;
     if (activeId && e.pointerId != null && e.pointerId !== activeId) return;
     const y = e.clientY;
@@ -87,6 +111,12 @@
   }
 
   function onUp(e) {
+    if (hintTap) {
+      hintTap = false;
+      hintStart = null;
+      if (e.type === "pointerup") setOpen(false, false);
+      return;
+    }
     if (!dragging) return;
     if (activeId && e.pointerId != null && e.pointerId !== activeId) return;
     const dy = (e.clientY || lastY) - startY;
@@ -124,6 +154,10 @@
     a.addEventListener("click", function () {
       if (open) setOpen(false, true);
     });
+  });
+
+  if (hint) hint.addEventListener("click", function () {
+    setOpen(false, false);
   });
 
   window.addEventListener("resize", function () {
