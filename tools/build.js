@@ -34,7 +34,8 @@ function escXml(s) {
 function stampNow() {
   const d = new Date();
   const p = (n) => String(n).padStart(2, "0");
-  return "" + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + p(d.getHours()) + p(d.getMinutes());
+  return "" + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) +
+    p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds());
 }
 
 // RFC 822 日期，如 "Sat, 26 Jul 2026 00:00:00 +0800"
@@ -180,7 +181,7 @@ function buildSW() {
     if (SKIP(f)) return false;
     if (f.startsWith("images/")) return /\.(png|jpe?g|webp|avif|gif|svg)$/i.test(f);
     if (["sw.js", "feed.xml", "sitemap.xml", "robots.txt"].includes(f)) return false;
-    return /\.(html|css|js|xml|txt|svg|webmanifest)$/i.test(f);
+    return /\.(html|css|js|xml|txt|svg|webmanifest|woff2?|ttf)$/i.test(f);
   }).sort();
 
   const list = ["", ...files].map((f) => '"./' + f + '"');

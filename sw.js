@@ -3,7 +3,7 @@
    策略：缓存优先、后台静默更新（stale-while-revalidate）。
    CACHE 版本号与下方 ASSETS 列表由 `npm run build` 自动生成。
    ============================================================ */
-const CACHE = "starisle-202609030601";
+const CACHE = "starisle-20260904021359";
 
 // ASSETS:START（由 npm run build 生成，勿手改）
 const ASSETS = [
@@ -11,6 +11,7 @@ const ASSETS = [
   "./404.html",
   "./about.html",
   "./archive.html",
+  "./assets/fonts/luoli-cat-title.woff",
   "./coming.html",
   "./constellations.html",
   "./css/style.css",

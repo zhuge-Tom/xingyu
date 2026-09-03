@@ -85,6 +85,36 @@
 
   function rand(a, b) { return a + Math.random() * (b - a); }
 
+  // 同一尺寸下始终生成同一片星空；跨页面时背景不会突然“换一张”。
+  // file:// 下不同文件的 sessionStorage 可能彼此隔离，因此保留固定种子兜底。
+  const SKY_SEED_KEY = "starisle-sky-seed-v1";
+  function loadSkySeed() {
+    let seed = 0x5a17c9e3;
+    if (location.protocol === "file:") return seed;
+    try {
+      const saved = Number(sessionStorage.getItem(SKY_SEED_KEY));
+      if (isFinite(saved) && saved > 0) return saved >>> 0;
+      const a = new Uint32Array(1);
+      crypto.getRandomValues(a);
+      seed = a[0] >>> 0;
+      sessionStorage.setItem(SKY_SEED_KEY, String(seed));
+    } catch (e) {}
+    return seed;
+  }
+
+  function seededRandom(seed) {
+    let x = seed >>> 0;
+    return function () {
+      x = (x + 0x6d2b79f5) >>> 0;
+      let z = x;
+      z = Math.imul(z ^ (z >>> 15), z | 1);
+      z ^= z + Math.imul(z ^ (z >>> 7), z | 61);
+      return ((z ^ (z >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  const SKY_SEED = loadSkySeed();
+
   function resize() {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     W = window.innerWidth;
@@ -101,20 +131,24 @@
 
   function buildStars() {
     stars = [];
+    const random = seededRandom((SKY_SEED
+      ^ Math.imul(W | 0, 0x045d9f3b)
+      ^ Math.imul(H | 0, 0x119de1f3)) >>> 0);
+    const seededRand = function (a, b) { return a + random() * (b - a); };
     LAYERS.forEach(function (layer, li) {
       const n = Math.round(W * H * layer.count);
       for (let i = 0; i < n; i++) {
         stars.push({
-          x: Math.random() * W,
-          y: Math.random() * H,
-          r: rand(layer.size[0], layer.size[1]),
-          baseAlpha: rand(layer.alpha[0], layer.alpha[1]),
-          twinkleSpeed: rand(0.5, 2.2),
-          twinklePhase: Math.random() * Math.PI * 2,
+          x: random() * W,
+          y: random() * H,
+          r: seededRand(layer.size[0], layer.size[1]),
+          baseAlpha: seededRand(layer.alpha[0], layer.alpha[1]),
+          twinkleSpeed: seededRand(0.5, 2.2),
+          twinklePhase: random() * Math.PI * 2,
           layer: li,
           parallax: layer.speed,
           // 少量彩色星星：淡蓝 / 淡金
-          hue: Math.random() < 0.08 ? (Math.random() < 0.5 ? 210 : 45) : null,
+          hue: random() < 0.08 ? (random() < 0.5 ? 210 : 45) : null,
         });
       }
     });
@@ -212,6 +246,9 @@
   let skyPaused = document.body.classList.contains("cinema-lock")
     || document.documentElement.classList.contains("cinema-on");
   let skyRaf = 0;
+  let skyPainted = false;
+  let resolveSkyReady;
+  const skyReady = new Promise(function (resolve) { resolveSkyReady = resolve; });
 
   function scheduleMeteor() {
     if (!skyPaused && !reduceMotion) spawnMeteor();
@@ -227,10 +264,11 @@
   };
 
   /* ---------------- 绘制 ---------------- */
-  let t = 0;
+  let t = Date.now() * 0.001;
   function draw() {
     if (skyPaused) return;
-    t += 0.016;
+    // 使用绝对时间维持跨文档相位连续，避免进入文章页时星座/闪烁突然跳变。
+    t = Date.now() * 0.001;
     ctx.clearRect(0, 0, W, H);
 
     // 鼠标视差平滑跟随
@@ -325,10 +363,15 @@
       ctx.fill();
     }
 
+    if (!skyPainted) {
+      skyPainted = true;
+      resolveSkyReady();
+    }
     skyRaf = requestAnimationFrame(draw);
   }
 
   window.__starSky = {
+    ready: skyReady,
     pause: function () {
       skyPaused = true;
       if (skyRaf) cancelAnimationFrame(skyRaf);
@@ -337,7 +380,7 @@
     resume: function () {
       if (!skyPaused) return;
       skyPaused = false;
-      skyRaf = requestAnimationFrame(draw);
+      draw();
     }
   };
 
@@ -375,7 +418,8 @@
   });
 
   resize();
-  if (!skyPaused) skyRaf = requestAnimationFrame(draw);
+  // 首帧同步绘制，转场遮罩撤下前背景已经存在，不再晚一帧闪现。
+  if (!skyPaused) draw();
   setTimeout(scheduleMeteor, 1500);
 })();
 
@@ -952,196 +996,5 @@
       b.classList.add("open");
       document.body.style.overflow = "hidden";
     });
-  });
-})();
-
-/* ============================================================
-   星际跃迁进场：经首页「卡片星尘转场」跳转而来的页面，
-   全屏星尘（衔接上一页结尾的星海）汇聚成文章容器，
-   容器同步由模糊变清晰，完成一次丝滑的跨页衔接。
-   直达 / 刷新的访客不受影响（无跃迁标记）。
-   ============================================================ */
-(function () {
-  "use strict";
-
-  let warp = false;
-  try {
-    warp = sessionStorage.getItem("starisle-warp") === "1";
-    sessionStorage.removeItem("starisle-warp");
-  } catch (e) {}
-  if (!warp) return;
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-  const card = document.querySelector(".prose-card");
-  if (!card) return;
-
-  const MOBILE = window.matchMedia("(max-width: 640px)").matches;
-  const N = MOBILE ? 2200 : 8000;        // 汇聚粒子数（密集铺满容器）
-  const DUR = 560;                       // 收拢浮动时长
-
-  function rand(a, b) { return a + Math.random() * (b - a); }
-  function starColor() {
-    const k = Math.random();
-    if (k < 0.08) return [255, 212, 130];
-    if (k < 0.20) return [168, 198, 255];
-    return [235, 240, 255];
-  }
-
-  /* 直接进入整页模糊切换：加 no-anim 跳过透明度淡入（避免黑屏相位；
-     该类保留不移除，清理内联样式时不会复活进场动画 —— 修复闪烁） */
-  document.body.classList.add("no-anim");
-  document.body.style.transition = "none";
-  document.body.style.filter = "blur(6px)";
-  card.style.transition = "none";
-  card.style.filter = "blur(18px)";
-  card.style.opacity = "0.15";
-  requestAnimationFrame(function () {
-    requestAnimationFrame(function () {
-      document.body.style.transition = "filter 0.7s ease-out";
-      document.body.style.filter = "blur(0px)";
-      card.style.transition = "filter 0.9s ease-out, opacity 0.9s ease-out";
-      card.style.filter = "blur(0px)";
-      card.style.opacity = "1";
-      setTimeout(function () {
-        document.body.style.transition = "";
-        document.body.style.filter = "";
-        card.style.transition = "";
-        card.style.filter = "";
-        card.style.opacity = "";
-      }, 1000);
-    });
-  });
-
-  /* 目标点：容器可见部分密铺（头图区继承头图像素色） */
-  const rect = card.getBoundingClientRect();
-  const vx0 = Math.max(rect.left, 0), vx1 = Math.min(rect.right, window.innerWidth);
-  const vy0 = Math.max(rect.top, 0);
-  const vy1 = window.innerHeight;   // 容器矩形（星尘填充域）一直延伸到页面底部
-  if (vx1 - vx0 < 40 || vy1 - vy0 < 40) return;
-
-  let heroPixels = null, hgx = 0, hgy = 0, heroRect = null;
-  const heroImg = card.querySelector(".post-hero img");
-  if (heroImg && heroImg.complete && heroImg.naturalWidth > 0) {
-    try {
-      hgx = 56; hgy = 30;
-      const c = document.createElement("canvas");
-      c.width = hgx; c.height = hgy;
-      const g = c.getContext("2d", { willReadFrequently: true });
-      g.drawImage(heroImg, 0, 0, hgx, hgy);
-      heroPixels = g.getImageData(0, 0, hgx, hgy).data;
-      heroRect = heroImg.getBoundingClientRect();
-    } catch (e) { heroPixels = null; }
-  }
-  function heroColorAt(x, y) {
-    if (!heroPixels || !heroRect) return null;
-    if (x < heroRect.left || x > heroRect.right || y < heroRect.top || y > heroRect.bottom) return null;
-    const gx = Math.min(hgx - 1, Math.floor((x - heroRect.left) / heroRect.width * hgx));
-    const gy = Math.min(hgy - 1, Math.floor((y - heroRect.top) / heroRect.height * hgy));
-    const i = (gy * hgx + gx) * 4;
-    if (heroPixels[i + 3] < 40) return null;
-    let r = heroPixels[i], gr = heroPixels[i + 1], b = heroPixels[i + 2];
-    const lum = 0.299 * r + 0.587 * gr + 0.114 * b;
-    if (lum > 2 && lum < 72) {
-      const f = Math.min(2.6, 72 / lum);
-      r = Math.min(255, r * f); gr = Math.min(255, gr * f); b = Math.min(255, b * f);
-    }
-    return [r, gr, b];
-  }
-
-  const visW = vx1 - vx0, visH = vy1 - vy0;
-  const gap = Math.sqrt(visW * visH / N) * 1.08;
-  // 起点就在目标点旁数像素：与上一页结尾组装出的星尘容器完全重合
-  // （跳转前后粒子位置一致），落地后只做轻微收拢浮动，随页面锐化一同淡出
-  const parts = [];
-  const rgb = function (c) { return "rgb(" + (c[0] | 0) + "," + (c[1] | 0) + "," + (c[2] | 0) + ")"; };
-  for (let y = vy0 + gap / 2; y < vy1; y += gap) {
-    for (let x = vx0 + gap / 2; x < vx1; x += gap) {
-      const tx = x + rand(-gap / 2, gap / 2), ty = y + rand(-gap / 2, gap / 2);
-      const c = heroColorAt(tx, ty) || starColor();
-      const roll = Math.random();
-      parts.push({
-        fx: tx + rand(-8, 8), fy: ty + rand(-8, 8),
-        tx: tx, ty: ty,
-        delay: rand(0, 120),
-        dur: rand(320, 560),
-        size: roll < 0.95 ? rand(0.7, 1.6) : rand(1.6, 2.2),
-        c: rgb(c),
-        baseA: rand(0.35, 0.9),
-        twS: rand(3, 9), twP: rand(0, Math.PI * 2),
-      });
-    }
-  }
-
-  /* 全屏画布 */
-  const fx = document.createElement("canvas");
-  fx.id = "fx-canvas";
-  document.body.appendChild(fx);
-  const ctx = fx.getContext("2d");
-  function resize() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    fx.width = window.innerWidth * dpr;
-    fx.height = window.innerHeight * dpr;
-    fx.style.width = window.innerWidth + "px";
-    fx.style.height = window.innerHeight + "px";
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  }
-  resize();
-  const W = window.innerWidth, H = window.innerHeight;
-
-  const t0 = performance.now();
-  let raf = 0;
-  function frame(now) {
-    const t = now - t0;
-    ctx.clearRect(0, 0, W, H);
-    ctx.globalCompositeOperation = "lighter";
-
-    // 与页面锐化同步淡出：星尘「化入」清晰的容器（350→950ms，对齐 blur 0.9s）
-    let outFade = 1;
-    if (t > 350) outFade = Math.max(0, 1 - (t - 350) / 600);
-
-    for (let i = 0; i < parts.length; i++) {
-      const p = parts[i];
-      const lt = t - p.delay;
-      let x, y, a;
-      const tw = 0.72 + 0.28 * Math.sin(now / 1000 * p.twS + p.twP);
-      if (lt < 0) {
-        x = p.fx; y = p.fy;
-        a = p.baseA * tw * outFade;
-      } else {
-        const k = Math.min(1, lt / p.dur);
-        const e = 1 - Math.pow(1 - k, 2.3);           // 先快后缓地汇入
-        x = p.fx + (p.tx - p.fx) * e;
-        y = p.fy + (p.ty - p.fy) * e;
-        a = p.baseA * tw * outFade;
-      }
-      if (a < 0.03) continue;
-      ctx.globalAlpha = a;
-      ctx.fillStyle = p.c;
-      const s = p.size;
-      if (s < 1.7) ctx.fillRect(x - s / 2, y - s / 2, s, s);
-      else { ctx.beginPath(); ctx.arc(x, y, s, 0, 6.2832); ctx.fill(); }
-    }
-
-    ctx.globalAlpha = 1;
-    ctx.globalCompositeOperation = "source-over";
-
-    if (t < 1020) raf = requestAnimationFrame(frame);
-    else { cancelAnimationFrame(raf); fx.remove(); }
-  }
-  raf = requestAnimationFrame(frame);
-
-  // 兜底清理：标签页后台时 rAF 会被节流，用定时器确保画布一定移除
-  setTimeout(function () {
-    cancelAnimationFrame(raf);
-    if (fx && fx.parentNode) fx.remove();
-  }, 1500);
-
-  // 返回键（bfcache 恢复）时立即清干净内联样式与画布
-  window.addEventListener("pageshow", function (e) {
-    if (!e.persisted) return;
-    cancelAnimationFrame(raf);
-    if (fx && fx.parentNode) fx.remove();
-    document.body.style.transition = ""; document.body.style.filter = "";
-    card.style.transition = ""; card.style.filter = ""; card.style.opacity = "";
   });
 })();

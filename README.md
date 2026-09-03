@@ -1,17 +1,19 @@
 # 星屿 · 仰望星空的博客
 
-一个纯静态、无构建工具的星空主题个人博客。深空渐变背景 + Canvas 三层视差星空（星座连线、流星、星云、星尘）+ 玻璃拟态卡片。
+一个纯静态、零框架的星空主题个人博客。深空渐变背景 + Canvas 三层视差星空（星座连线、流星、星云、星尘）+ 玻璃拟态卡片，并配有零依赖构建脚本维护文章索引与离线缓存。
 
 ## 特性
 
-- 🎬 首页「夜空映画」视频封面：星空列车壁纸静音循环播放，配海报帧先行显示；底部下滑箭头点击进入正文
-- 🌌 Canvas 动态星空：三层视差、真实星座轮流点亮、随机流星、漂移星云、点击星尘爆发
+- 🎬 首页「夜空映画」视频封面：海报帧先行显示，视频静音循环播放；下移时整幅画面缓慢淡出，不再生硬切页
+- ✨ 封面文案：使用本地「萝莉小猫咪体」字形子集，主标题双层发光，小字保持静态清晰
+- 🌌 Canvas 动态星空：三层视差、真实星座轮流点亮、随机流星、漂移星云、点击星尘爆发；同尺寸下跨页保持一致的星空分布
+- 🌠 星尘转场：首页文章卡片与文章页上一篇/下一篇使用统一的高密度散开效果；粒子只在离场时出现，目标页会等待星空和封面准备完成后再同步揭开，避免二次闪屏
 - 🗺 星图页：散落的星星，通往游戏与映像
 - 🔍 全站搜索（快捷键 `/`）、标签筛选、时间轴归档
 - 📖 文章页：阅读进度条、目录、代码高亮 + 复制、图片灯箱、本地留言板「星际信笺」
 - 🌠 首页彩蛋「许个愿」、页脚实时月相、访问统计
 - 📱 PWA：可安装、可离线（Service Worker 缓存优先）
-- ♿ 尊重 `prefers-reduced-motion`，键盘可访问；`scrollbar-gutter: stable` 全站预留滚动条位置，封面开合零错位
+- ♿ 尊重 `prefers-reduced-motion`，支持键盘访问；兼容 HTTP(S) 与本地 `file://` 浏览，`scrollbar-gutter: stable` 保证封面开合零错位
 
 ## 本地预览
 
@@ -33,7 +35,8 @@ about.html          关于
 404.html            迷失在星海
 posts/              文章
 css/style.css       样式
-js/                 stars.js / night-cinema.js / constellations.js / posts-data.js
+js/                 stars.js / night-cinema.js / cover-transition.js / constellations.js / posts-data.js
+assets/fonts/       首页封面本地字体子集
 media/              首页封面视频与海报（night-cinema.mp4 / night-cinema-poster.webp）
 images/posts/       文章配图
 images/music/       背景音乐（鳥の詩 · Lia）

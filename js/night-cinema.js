@@ -5,11 +5,9 @@
   if (!cinema) return;
 
   const video = cinema.querySelector(".cinema-video");
-  const stage = cinema.querySelector(".cinema-stage");
-  const petalsBox = cinema.querySelector(".cinema-petals");
   const hint = cinema.querySelector(".cinema-hint");
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const EASE = "transform 0.55s cubic-bezier(.22,.82,.2,1)";
+  const EASE = "transform 0.85s cubic-bezier(.22,.82,.2,1), opacity 0.85s cubic-bezier(.22,.82,.2,1)";
   const TOP = 8;
 
   let open = document.documentElement.classList.contains("cinema-on");
@@ -30,8 +28,10 @@
   }
 
   function paint(y, animate) {
+    const progress = Math.max(0, Math.min(1, 1 + y / vh()));
     cinema.style.transition = animate && !reduce ? EASE : "none";
     cinema.style.transform = "translate3d(0," + y + "px,0)";
+    cinema.style.opacity = progress.toFixed(3);
   }
 
   function setOpen(next, instant) {
@@ -45,7 +45,6 @@
       else window.__starSky.resume();
     }
     if (hasVideo()) {
-      stage.hidden = true;
       video.classList.add("is-on");
       if (open) video.play().catch(function () {});
       else video.pause();
@@ -163,18 +162,6 @@
   window.addEventListener("resize", function () {
     if (!dragging) paint(open ? 0 : -vh(), false);
   });
-
-  if (petalsBox && !reduce) {
-    for (let i = 0; i < 16; i++) {
-      const p = document.createElement("i");
-      p.style.left = (Math.random() * 100).toFixed(1) + "%";
-      p.style.animationDelay = (-Math.random() * 14).toFixed(2) + "s";
-      p.style.animationDuration = (10 + Math.random() * 10).toFixed(1) + "s";
-      p.style.setProperty("--s", (0.45 + Math.random() * 0.8).toFixed(2));
-      p.style.setProperty("--r", (Math.random() * 360).toFixed(0) + "deg");
-      petalsBox.appendChild(p);
-    }
-  }
 
   setOpen(open, true);
 })();

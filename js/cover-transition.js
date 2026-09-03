@@ -1,39 +1,143 @@
 /* ============================================================
    文章卡片星尘转场 cover-transition.js
-   点击文章卡片（封面 / 标题 / 正文 / 空白处）时：
-     卡片先布满致密星尘（同一批粒子原地闪烁待命），随后每颗粒子
-     从自己的位置起飞 —— 从中心向外波次扩散，大量粒子铺满整个
-     屏幕形成一片流动星空，页面沉入夜色，随后跳转到文章页。
 
-   性能设计（4500 颗全动态粒子不卡顿的关键）：
-     - 每颗粒子的颜色字符串创建时预生成，逐帧只做指针赋值；
-     - 小粒子一律 fillRect（无 path 构建），只有大星用 arc；
-     - 光晕 / 十字星芒只给顶部约 2% 的大星，拖尾只给快速大粒子；
-     - 帧耗时超阈值自动降质（跳过拖尾与光晕）。
-   降级：prefers-reduced-motion / 修饰键点击 / 中键 → 原生跳转。
-   调试：URL 加 ?fx-debug 以 1/4 慢速播放且不跳转。
+   离场：卡片化作星尘，8000/2200 颗亮星抵达文章容器轮廓，
+         其余粒子向外散开；在目标页准备好后完成跳转。
+   落地：不再重建或翻转粒子；等待背景星空与文章封面就绪，
+         再把正文柔和地揭开，避免背景晚加载造成二次闪屏。
+
+   质量策略：桌面 10000→8000、移动 3000→2200，数量不降；
+   转场期间暂停常驻星空 Canvas，把 GPU 预算完整留给转场。
+   降级：prefers-reduced-motion / 修饰键点击 / 中键均原生跳转。
+   调试：URL 加 ?fx-debug，以 1/4 速度播放离场且不跳转。
    ============================================================ */
 (function () {
   "use strict";
 
-  const transitionCards = document.querySelectorAll(".post-grid .post-card, .post-nav-cards .post-nav-card");
-  if (!transitionCards.length) return;
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
+  const ROOT = document.documentElement;
+  const WARP_KEY = "starisle-warp-v2";
+  const WARP_NAME_PREFIX = WARP_KEY + ":";
+  const REDUCE = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const DEBUG = /[?&]fx-debug/.test(location.search);
-  const SLOW = DEBUG ? 4 : 1;                 // 调试慢放倍率
-  const NAV_DELAY = 950;                      // 星尘组装完新容器即跳转，无黑屏停顿
-  const SHIMMER = 90;                         // 起爆前：粒子原地闪烁待命
-  const WAVE = 300;                           // 中心 → 边缘 的波次扫过时长（迅速扩散）
-  const DRAG = 2.6;                           // 速度阻尼：闭式总位移 = speed / DRAG
-  const COLOR_SHIFT = 220;                    // 起飞后多少毫秒内褪成星辉色
-  const AIM = 0.94;                           // 飞向「新页面文章容器」的粒子占比（其余近距轻散）
+  const SLOW = DEBUG ? 4 : 1;
   const MOBILE = window.matchMedia("(max-width: 640px)").matches;
-  const COUNT = MOBILE ? 3000 : 10000;        // 全动态粒子总数（密集组装出新容器）
+  const DEPART_COUNT = MOBILE ? 3000 : 10000;
+  const TARGET_COUNT = MOBILE ? 2200 : 8000;
+  const SHIMMER = 100;
+  const WAVE = 300;
+  const FLIGHT_END = 1010;
+  const NAV_DELAY = 1100;
+  const MAX_NETWORK_HOLD = 420;
+  const COLOR_SHIFT = 230;
 
-  /* 用隐藏探针元素实测「新页面文章容器」矩形（与文章页同一套 CSS）：
-     宽度/水平位置来自 .prose-wrap/.prose-card，顶部 = wrap 上内边距，底部 = 视口底。
-     落地页按同样规则取真实矩形，跳转前后星尘位置完全一致 */
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+  function rand(a, b) { return a + Math.random() * (b - a); }
+  function wait(ms) { return new Promise(function (resolve) { setTimeout(resolve, ms); }); }
+
+  /* 每个 index/channel 都得到稳定随机数；两页无需传输成千上万个粒子对象。 */
+  function unit(seed, index, channel) {
+    let x = (seed ^ Math.imul(index + 1, 0x9e3779b1) ^ Math.imul(channel + 1, 0x85ebca6b)) >>> 0;
+    x = Math.imul(x ^ (x >>> 16), 0x7feb352d);
+    x = Math.imul(x ^ (x >>> 15), 0x846ca68b);
+    return ((x ^ (x >>> 16)) >>> 0) / 4294967296;
+  }
+
+  function randomSeed() {
+    try {
+      const n = new Uint32Array(1);
+      crypto.getRandomValues(n);
+      return n[0] >>> 0;
+    } catch (e) {
+      return (Math.random() * 4294967296) >>> 0;
+    }
+  }
+
+  function rgb(c) { return "rgb(" + (c[0] | 0) + "," + (c[1] | 0) + "," + (c[2] | 0) + ")"; }
+
+  function stableVisual(seed, index) {
+    const colorRoll = unit(seed, index, 1);
+    const color = colorRoll < 0.08 ? [255, 212, 130]
+      : colorRoll < 0.20 ? [168, 198, 255]
+      : [235, 240, 255];
+    const sizeRoll = unit(seed, index, 2);
+    const sizeRand = unit(seed, index, 3);
+    const size = sizeRoll < 0.93 ? 0.7 + sizeRand * 0.9
+      : sizeRoll < 0.98 ? 1.6 + sizeRand * 0.6
+      : 2.2 + sizeRand * 0.8;
+    return {
+      color: color,
+      colorCss: rgb(color),
+      size: size,
+      hero: size >= 2.2,
+      baseA: 0.38 + unit(seed, index, 4) * 0.54,
+      twS: 3 + unit(seed, index, 5) * 6,
+      twP: unit(seed, index, 6) * Math.PI * 2,
+    };
+  }
+
+  /* 抖动网格比纯随机更均匀，同时仍保留自然感。 */
+  function targetPoint(rect, count, index, seed) {
+    const w = Math.max(1, rect.x1 - rect.x0);
+    const h = Math.max(1, rect.y1 - rect.y0);
+    const cols = Math.max(1, Math.ceil(Math.sqrt(count * w / h)));
+    const rows = Math.ceil(count / cols);
+    const col = index % cols;
+    const row = Math.floor(index / cols);
+    const jx = 0.14 + unit(seed, index, 11) * 0.72;
+    const jy = 0.14 + unit(seed, index, 12) * 0.72;
+    return {
+      x: rect.x0 + ((col + jx) / cols) * w,
+      y: rect.y0 + ((row + jy) / rows) * h,
+    };
+  }
+
+  function makeGlow(r, g, b) {
+    const c = document.createElement("canvas");
+    c.width = c.height = 48;
+    const x = c.getContext("2d");
+    const grad = x.createRadialGradient(24, 24, 0, 24, 24, 24);
+    grad.addColorStop(0, "rgba(" + r + "," + g + "," + b + ",0.9)");
+    grad.addColorStop(0.35, "rgba(" + r + "," + g + "," + b + ",0.3)");
+    grad.addColorStop(1, "rgba(" + r + "," + g + "," + b + ",0)");
+    x.fillStyle = grad;
+    x.fillRect(0, 0, 48, 48);
+    return c;
+  }
+
+  const GLOW = {
+    white: makeGlow(235, 240, 255),
+    gold: makeGlow(255, 212, 130),
+    blue: makeGlow(168, 198, 255),
+  };
+
+  function glowFor(color) {
+    if (color[0] === 255 && color[1] === 212) return GLOW.gold;
+    if (color[0] === 168) return GLOW.blue;
+    return GLOW.white;
+  }
+
+  function twinkle(p, wallNow) {
+    return 0.72 + 0.28 * Math.sin(wallNow / 1000 * p.twS + p.twP);
+  }
+
+  function pauseSky() {
+    if (window.__starSky) window.__starSky.pause();
+  }
+
+  function resumeSky() {
+    if (window.__starSky) window.__starSky.resume();
+  }
+
+  function articlePath(url) {
+    try { return new URL(url, location.href).pathname; }
+    catch (e) { return url; }
+  }
+
+  function validRect(r) {
+    return !!(r && isFinite(r.x0) && isFinite(r.x1) && isFinite(r.y0) && isFinite(r.y1)
+      && r.x1 - r.x0 > 40 && r.y1 - r.y0 > 40);
+  }
+
   function measureArticleRect() {
     const vw = window.innerWidth, vh = window.innerHeight;
     try {
@@ -54,379 +158,474 @@
       }
     } catch (e) {}
     const tw = Math.min(vw * 0.92, 740);
-    return { x0: (vw - tw) / 2, x1: (vw - tw) / 2 + tw, y0: Math.min(140, vh * 0.18), y1: vh };
+    return { x0: (vw - tw) / 2, x1: (vw + tw) / 2, y0: Math.min(140, vh * 0.18), y1: vh };
   }
-  let TARGET = null;
 
-  function rand(a, b) { return a + Math.random() * (b - a); }
-
-  /* ---------------- 光晕贴图（预渲染，逐帧只 drawImage） ---------------- */
-  function makeGlow(r, g, b) {
-    const c = document.createElement("canvas");
-    c.width = c.height = 48;
-    const x = c.getContext("2d");
-    const grad = x.createRadialGradient(24, 24, 0, 24, 24, 24);
-    grad.addColorStop(0, "rgba(" + r + "," + g + "," + b + ",0.85)");
-    grad.addColorStop(0.35, "rgba(" + r + "," + g + "," + b + ",0.28)");
-    grad.addColorStop(1, "rgba(" + r + "," + g + "," + b + ",0)");
-    x.fillStyle = grad;
-    x.fillRect(0, 0, 48, 48);
-    return c;
+  function writeWarpState(state) {
+    const raw = JSON.stringify(state);
+    try { sessionStorage.setItem(WARP_KEY, raw); } catch (e) {}
+    // file:// 的 sessionStorage 可能按文件隔离；window.name 可在同一标签页导航中延续。
+    if (location.protocol === "file:") window.name = WARP_NAME_PREFIX + raw;
   }
-  const GLOW = {
-    white: makeGlow(235, 240, 255),
-    gold: makeGlow(255, 212, 130),
-    blue: makeGlow(168, 198, 255),
-  };
 
-  // 星辉色：白为主，金 / 淡蓝点缀 —— 与背景星空的配色一致
-  function starColor() {
-    const k = Math.random();
-    if (k < 0.08) return [255, 212, 130];
-    if (k < 0.20) return [168, 198, 255];
-    return [235, 240, 255];
-  }
-  function glowIdx(star) {
-    if (star[0] === 255 && star[1] === 212) return GLOW.gold;
-    if (star[0] === 168) return GLOW.blue;
-    return GLOW.white;
-  }
-  const rgbStr = function (c) { return "rgb(" + (c[0] | 0) + "," + (c[1] | 0) + "," + (c[2] | 0) + ")"; };
-
-  /* ---------------- 粒子：从卡片落位到飞散是同一颗 ---------------- */
-  function makeDot(px, py, cx, cy, maxDist, col0) {
-    let nx, ny, D;
-    if (Math.random() < AIM) {
-      // 瞄准模式：落点取自实测的「新页面文章容器」矩形，
-      // 旧容器的星尘直接组装出新容器的轮廓（与落地页星尘位置一一对应）
-      const R = TARGET || measureArticleRect();
-      const tx = rand(R.x0, R.x1);
-      const ty = rand(R.y0, R.y1);
-      const dx = tx - px, dy = ty - py;
-      const d = Math.hypot(dx, dy) || 1;
-      nx = dx / d; ny = dy / d;
-      D = d * rand(0.95, 1.08);
-    } else {
-      // 径向模式：近中心轻散，保留一点爆发余韵
-      const dx = px - cx, dy = py - cy;
-      const dist = Math.hypot(dx, dy);
-      nx = dist > 0.001 ? dx / dist : rand(-1, 1);
-      ny = dist > 0.001 ? dy / dist : rand(-1, 1);
-      D = rand(60, 220);
+  function readWarpState() {
+    let state = null;
+    let raw = null;
+    try {
+      raw = sessionStorage.getItem(WARP_KEY);
+      sessionStorage.removeItem(WARP_KEY);
+      sessionStorage.removeItem("starisle-warp");
+    } catch (e) {}
+    if (!raw && window.name.indexOf(WARP_NAME_PREFIX) === 0) {
+      raw = window.name.slice(WARP_NAME_PREFIX.length);
     }
-    const star = starColor();
-    const roll = Math.random();
-    const size = roll < 0.93 ? rand(0.7, 1.6) : roll < 0.98 ? rand(1.6, 2.2) : rand(2.2, 3.0);
+    if (window.name.indexOf(WARP_NAME_PREFIX) === 0) window.name = "";
+    try { if (raw) state = JSON.parse(raw); } catch (e) {}
+    if (!state || state.v !== 2 || state.target !== location.pathname) return null;
+    if (!state.createdAt || Date.now() - state.createdAt > 15000) return null;
+    if (!validRect(state.targetRect)) return null;
+    return state;
+  }
+
+  /* ---------------- 提前预取：悬停/聚焦时就开始，不等点击 ---------------- */
+  const warmups = new Map();
+  function warmPage(url) {
+    let absolute;
+    try { absolute = new URL(url, location.href); }
+    catch (e) { return Promise.resolve(false); }
+    if (absolute.origin !== location.origin) return Promise.resolve(false);
+    if (warmups.has(absolute.href)) return warmups.get(absolute.href);
+
+    const link = document.createElement("link");
+    link.rel = "prefetch";
+    link.href = absolute.href;
+    document.head.appendChild(link);
+
+    const promise = fetch(absolute.href, { credentials: "same-origin", cache: "force-cache" })
+      .then(function (response) {
+        if (!response.ok) return false;
+        return response.arrayBuffer().then(function () { return true; });
+      })
+      .catch(function () { return false; });
+    warmups.set(absolute.href, promise);
+    return promise;
+  }
+
+  /* ---------------- 离场：卡片化作星尘 ---------------- */
+  let departCanvas = null;
+  let departCtx = null;
+  let departRaf = 0;
+  let departRunning = false;
+  let departCard = null;
+  let departState = null;
+  let departParts = [];
+  let navTimer = 0;
+  let safetyTimer = 0;
+  let viewW = 0, viewH = 0;
+
+  function ensureDepartCanvas() {
+    if (departCanvas) return;
+    departCanvas = document.createElement("canvas");
+    departCanvas.id = "fx-canvas";
+    document.body.appendChild(departCanvas);
+    departCtx = departCanvas.getContext("2d");
+  }
+
+  function resizeCanvas(canvas, ctx) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    viewW = window.innerWidth;
+    viewH = window.innerHeight;
+    canvas.width = Math.round(viewW * dpr);
+    canvas.height = Math.round(viewH * dpr);
+    canvas.style.width = viewW + "px";
+    canvas.style.height = viewH + "px";
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function sampledImage(img, rect) {
+    if (!img || !img.complete || img.naturalWidth <= 0) return null;
+    try {
+      const aspect = Math.max(0.2, rect.width / rect.height);
+      const n = MOBILE ? 900 : 2800;
+      const gx = Math.max(24, Math.round(Math.sqrt(n * aspect)));
+      const gy = Math.max(16, Math.round(n / gx));
+      const c = document.createElement("canvas");
+      c.width = gx; c.height = gy;
+      const g = c.getContext("2d", { willReadFrequently: true });
+      g.drawImage(img, 0, 0, gx, gy);
+      return { pixels: g.getImageData(0, 0, gx, gy).data, gx: gx, gy: gy, rect: rect };
+    } catch (e) { return null; }
+  }
+
+  function brightenColor(r, g, b) {
+    const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+    if (lum > 2 && lum < 72) {
+      const f = Math.min(2.6, 72 / lum);
+      r = Math.min(255, r * f);
+      g = Math.min(255, g * f);
+      b = Math.min(255, b * f);
+    }
+    return [r, g, b];
+  }
+
+  function sampledColor(sample, x, y) {
+    if (!sample) return null;
+    const r = sample.rect;
+    if (x < r.left || x > r.right || y < r.top || y > r.bottom) return null;
+    const gx = clamp(Math.floor((x - r.left) / r.width * sample.gx), 0, sample.gx - 1);
+    const gy = clamp(Math.floor((y - r.top) / r.height * sample.gy), 0, sample.gy - 1);
+    const i = (gy * sample.gx + gx) * 4;
+    if (sample.pixels[i + 3] < 40) return null;
+    return brightenColor(sample.pixels[i], sample.pixels[i + 1], sample.pixels[i + 2]);
+  }
+
+  function makeDepartParticle(px, py, cx, cy, maxDist, col0, index, state) {
+    const visual = stableVisual(state.seed, index);
+    const dx0 = px - cx, dy0 = py - cy;
+    const radial = Math.hypot(dx0, dy0) / Math.max(1, maxDist);
+    const delay = SHIMMER + Math.pow(radial, 0.9) * WAVE + unit(state.seed, index, 20) * 36;
+    const target = index < TARGET_COUNT;
+    let tx, ty, curve, dur;
+
+    if (target) {
+      const dest = targetPoint(state.targetRect, TARGET_COUNT, index, state.seed);
+      tx = dest.x; ty = dest.y;
+      const d = Math.hypot(tx - px, ty - py);
+      curve = (unit(state.seed, index, 21) * 2 - 1) * Math.min(88, d * 0.16);
+      dur = Math.max(260, FLIGHT_END - delay);
+    } else {
+      const baseAngle = Math.atan2(dy0, dx0);
+      const angle = baseAngle + (unit(state.seed, index, 22) * 2 - 1) * 0.42;
+      const distance = 90 + unit(state.seed, index, 23) * 250;
+      tx = px + Math.cos(angle) * distance;
+      ty = py + Math.sin(angle) * distance - 12 - unit(state.seed, index, 24) * 32;
+      curve = (unit(state.seed, index, 25) * 2 - 1) * 42;
+      dur = 700 + unit(state.seed, index, 26) * 420;
+    }
+
+    const dx = tx - px, dy = ty - py;
+    const d = Math.hypot(dx, dy) || 1;
     return {
-      ox: px, oy: py, nx, ny,
-      speed: D * DRAG,
-      rise: rand(-14, 22),                     // 轻微浮动，不整体上飘
-      cross: rand(-0.5, 0.5) * 0.4,            // 切向微漩涡
-      size: size,
-      hero: size >= 2.2,                       // 顶部大星：光晕 + 十字星芒 + 拖尾
-      c0: rgbStr(col0),                        // 卡片期颜色（封面像素或星辉）
-      c1: rgbStr(star),                        // 飞行期颜色（预生成，逐帧零字符串拼接）
-      delay: SHIMMER + Math.pow(Math.hypot(px - cx, py - cy) / maxDist, 0.9) * WAVE + rand(0, 40),
-      life: rand(950, 1800),                   // 长寿命：星海在跳转前保持满屏
-      baseA: rand(0.35, 0.9),                  // 卡片期基础亮度（大小错落）
-      twS: rand(3, 9), twP: rand(0, Math.PI * 2),
-      vib: rand(0, Math.PI * 2),
-      turbAmp: rand(8, 26),
+      index: index,
+      ox: px, oy: py, tx: tx, ty: ty,
+      nx: -dy / d, ny: dx / d,
+      curve: curve,
+      delay: delay, dur: dur, target: target,
+      size: visual.size, hero: visual.hero,
+      baseA: visual.baseA, twS: visual.twS, twP: visual.twP,
+      c0: rgb(col0), c1: visual.colorCss,
+      sprite: glowFor(visual.color),
+      vib: unit(state.seed, index, 27) * Math.PI * 2,
       lx: px, ly: py, started: false,
-      sprite: glowIdx(star),
     };
   }
 
-  /* ---------------- 构建：整卡布满粒子（同一批粒子随后飞散） ---------------- */
-  function buildParticles(card) {
+  function buildDepartureParticles(card, state) {
     const cardRect = card.getBoundingClientRect();
     const coverEl = card.querySelector(".post-cover");
     const coverRect = (coverEl || card).getBoundingClientRect();
+    const img = coverEl ? coverEl.querySelector("img") : card.querySelector("img");
+    const sample = sampledImage(img, coverRect);
     const cx = cardRect.left + cardRect.width / 2;
     const cy = cardRect.top + cardRect.height / 2;
     const maxDist = Math.hypot(cardRect.width, cardRect.height) / 2;
     const parts = [];
 
-    // 封面像素采样（继承封面真实颜色）
-    const img = coverEl ? coverEl.querySelector("img") : card.querySelector("img");
-    let pixels = null, gx = 0, gy = 0;
-    if (img && img.complete && img.naturalWidth > 0) {
-      try {
-        const n = MOBILE ? 800 : 2400;
-        const aspect = coverRect.width / coverRect.height;
-        gx = Math.max(24, Math.round(Math.sqrt(n * aspect)));
-        gy = Math.max(16, Math.round(n / gx));
-        const c = document.createElement("canvas");
-        c.width = gx; c.height = gy;
-        const g = c.getContext("2d", { willReadFrequently: true });
-        g.drawImage(img, 0, 0, gx, gy);
-        pixels = g.getImageData(0, 0, gx, gy).data;
-      } catch (e) { pixels = null; }   // file:// 等取不到像素 → 星辉兜底
-    }
-    const brighten = function (i) {
-      let r = pixels[i], gr = pixels[i + 1], b = pixels[i + 2];
-      const lum = 0.299 * r + 0.587 * gr + 0.114 * b;
-      if (lum > 2 && lum < 72) {
-        const f = Math.min(2.6, 72 / lum);
-        r = Math.min(255, r * f); gr = Math.min(255, gr * f); b = Math.min(255, b * f);
-      }
-      return [r, gr, b];
-    };
-
-    // 1) 封面像素粒子（约 55%）
-    if (pixels) {
-      const pick = COUNT * 0.55 / (gx * gy);
-      for (let y = 0; y < gy; y++) {
-        for (let x = 0; x < gx; x++) {
-          const i = (y * gx + x) * 4;
-          if (pixels[i + 3] < 40) continue;
-          if (Math.random() > pick) continue;
-          parts.push(makeDot(
-            coverRect.left + ((x + 0.5) / gx) * coverRect.width,
-            coverRect.top + ((y + 0.5) / gy) * coverRect.height,
-            cx, cy, maxDist, brighten(i)));
-        }
-      }
-    } else {
-      const n = Math.round(COUNT * 0.4);
-      for (let i = 0; i < n; i++) {
-        parts.push(makeDot(
-          coverRect.left + Math.random() * coverRect.width,
-          coverRect.top + Math.random() * coverRect.height,
-          cx, cy, maxDist, starColor()));
-      }
+    function add(x, y, color) {
+      const i = parts.length;
+      const fallback = stableVisual(state.seed ^ 0x51ed270b, i).color;
+      parts.push(makeDepartParticle(x, y, cx, cy, maxDist, color || fallback, i, state));
     }
 
-    // 2) 整卡密铺星尘：抖动网格覆盖整卡，开场即「布满容器」
-    const gap = MOBILE ? 12 : 9.5;
-    for (let y = cardRect.top + gap / 2; y < cardRect.bottom - 4; y += gap) {
-      for (let x = cardRect.left + gap / 2; x < cardRect.right - 4; x += gap) {
-        if (y < coverRect.bottom && pixels && Math.random() < 0.55) continue; // 封面带已有像素粒子
-        parts.push(makeDot(x + rand(-gap / 2, gap / 2), y + rand(-gap / 2, gap / 2),
-          cx, cy, maxDist, starColor()));
-      }
+    // 55% 粒子精准采样封面；使用抖动网格保证高密度但不结块。
+    const coverCount = Math.round(DEPART_COUNT * 0.55);
+    const aspect = Math.max(0.2, coverRect.width / coverRect.height);
+    const coverCols = Math.ceil(Math.sqrt(coverCount * aspect));
+    const coverRows = Math.ceil(coverCount / coverCols);
+    for (let i = 0; i < coverCount; i++) {
+      const col = i % coverCols, row = Math.floor(i / coverCols);
+      const x = coverRect.left + (col + 0.12 + Math.random() * 0.76) / coverCols * coverRect.width;
+      const y = coverRect.top + (row + 0.12 + Math.random() * 0.76) / coverRows * coverRect.height;
+      add(x, y, sampledColor(sample, x, y));
     }
 
-    // 3) 文字行亮星：标题 / 日期标签 / 摘要 / 阅读全文
+    // 8% 粒子描摹文字区域，让标题与摘要也能清晰化作亮星。
+    const textRects = [];
     ["h3", ".post-meta", ".post-excerpt", ".read-more", ".pnc-label", ".pnc-title"].forEach(function (sel) {
       const el = card.querySelector(sel);
-      if (!el) return;
-      const r = el.getBoundingClientRect();
-      for (let y = r.top + 8; y < r.bottom - 5; y += 15) {
-        for (let x = r.left + rand(2, 10); x < r.right - 4; x += rand(11, 30)) {
-          const s = starColor();
-          parts.push(makeDot(x + rand(-3, 3), y + rand(-4, 4), cx, cy, maxDist, s));
-        }
-      }
+      if (el) textRects.push(el.getBoundingClientRect());
     });
+    const textCount = textRects.length ? Math.round(DEPART_COUNT * 0.08) : 0;
+    for (let i = 0; i < textCount; i++) {
+      const r = textRects[i % textRects.length];
+      add(rand(r.left, r.right), rand(r.top, r.bottom), stableVisual(state.seed ^ 0x68bc21eb, i).color);
+    }
 
-    return { parts: parts, cx: cx, cy: cy, cardRect: cardRect, bloomR: Math.min(460, Math.max(240, cardRect.height)) };
+    // 剩余粒子覆盖整张卡片，最终数量严格保持为 3000/10000。
+    const left = DEPART_COUNT - parts.length;
+    const cardAspect = Math.max(0.2, cardRect.width / cardRect.height);
+    const cols = Math.ceil(Math.sqrt(left * cardAspect));
+    const rows = Math.ceil(left / cols);
+    for (let i = 0; parts.length < DEPART_COUNT; i++) {
+      const col = i % cols, row = Math.floor(i / cols);
+      const x = cardRect.left + (col + 0.1 + Math.random() * 0.8) / cols * cardRect.width;
+      const y = cardRect.top + (row + 0.1 + Math.random() * 0.8) / rows * cardRect.height;
+      add(x, y, null);
+    }
+
+    return { parts: parts, cx: cx, cy: cy, bloomR: Math.min(460, Math.max(240, cardRect.height)) };
   }
 
-  /* ---------------- 转场主流程 ---------------- */
-  let fx = null, fctx = null, raf = 0, running = false;
-
-  function ensureCanvas() {
-    if (fx) return;
-    fx = document.createElement("canvas");
-    fx.id = "fx-canvas";
-    document.body.appendChild(fx);
+  function drawParticle(ctx, p, x, y, alpha, size, withDetail) {
+    if (alpha < 0.02) return;
+    ctx.globalAlpha = alpha;
+    ctx.fillStyle = p.paint;
+    if (p.hero && withDetail) {
+      const gr = size * 7.5;
+      ctx.drawImage(p.sprite, x - gr / 2, y - gr / 2, gr, gr);
+      ctx.globalAlpha = alpha * 0.55;
+      ctx.strokeStyle = p.paint;
+      ctx.lineWidth = 0.7;
+      ctx.beginPath();
+      ctx.moveTo(x - size * 3.4, y); ctx.lineTo(x + size * 3.4, y);
+      ctx.moveTo(x, y - size * 3.4); ctx.lineTo(x, y + size * 3.4);
+      ctx.stroke();
+      ctx.globalAlpha = alpha;
+    }
+    if (size < 1.7) ctx.fillRect(x - size / 2, y - size / 2, size, size);
+    else { ctx.beginPath(); ctx.arc(x, y, size, 0, Math.PI * 2); ctx.fill(); }
   }
 
-  function resizeCanvas() {
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    fx.width = window.innerWidth * dpr;
-    fx.height = window.innerHeight * dpr;
-    fx.style.width = window.innerWidth + "px";
-    fx.style.height = window.innerHeight + "px";
-    fctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  function resetDeparture() {
+    cancelAnimationFrame(departRaf);
+    clearTimeout(navTimer);
+    clearTimeout(safetyTimer);
+    if (departCanvas) departCanvas.remove();
+    if (departCard) departCard.classList.remove("dissolving");
+    departCanvas = null; departCtx = null; departCard = null;
+    departParts = []; departState = null; departRunning = false;
+    resumeSky();
   }
 
-  function reset(card) {
-    cancelAnimationFrame(raf);
-    if (fx) { fx.remove(); fx = null; fctx = null; }
-    if (card) card.classList.remove("dissolving");
-    running = false;
-  }
+  function startDeparture(card, url) {
+    if (departRunning) return;
+    departRunning = true;
+    departCard = card;
+    pauseSky();
 
-  function start(card, url) {
-    running = true;
-    TARGET = measureArticleRect();
-    const data = buildParticles(card);
+    const targetRect = measureArticleRect();
+    departState = {
+      v: 2,
+      seed: randomSeed(),
+      target: articlePath(url),
+      createdAt: Date.now(),
+      targetRect: targetRect,
+      viewport: { width: window.innerWidth, height: window.innerHeight },
+      count: TARGET_COUNT,
+    };
+    writeWarpState(departState);
+    const pageReady = warmPage(url);
 
-    // 跃迁标记：落地页检测到后播放「星尘汇聚成容器」进场（stars.js 处理）
-    try { sessionStorage.setItem("starisle-warp", "1"); } catch (e) {}
-
-    // 动画进行时预取目标页：跳转时页面已在缓存里，几乎零等待
-    const pf = document.createElement("link");
-    pf.rel = "prefetch";
-    pf.href = url;
-    document.head.appendChild(pf);
-
-    ensureCanvas();
-    fctx = fx.getContext("2d");
-    resizeCanvas();
+    // 先读取布局与封面像素，再隐藏原卡片，避免 transform 改变采样坐标。
+    const data = buildDepartureParticles(card, departState);
+    departParts = data.parts;
+    ensureDepartCanvas();
+    resizeCanvas(departCanvas, departCtx);
     card.classList.add("dissolving");
 
     const t0 = performance.now();
-    let lastWall = t0;
-    let slowFrames = 0, lowQ = false;          // 帧耗时过高 → 自动降质
-    const W = window.innerWidth, H = window.innerHeight;
-    let maxT = 0;
-    data.parts.forEach(function (p) { maxT = Math.max(maxT, p.delay + p.life); });
 
     function frame(now) {
-      const dtWall = now - lastWall;
-      lastWall = now;
       const t = (now - t0) / SLOW;
+      const wallNow = Date.now();
 
-      // 连续掉帧 → 降质：跳过拖尾与光晕，保证流畅
-      if (dtWall > 50) slowFrames++; else if (slowFrames > 0) slowFrames--;
-      if (slowFrames > 4) lowQ = true;
-
-      fctx.clearRect(0, 0, W, H);
-
-      // 夜幕微沉：背景稍暗以突出星尘，但不压黑，跳转无黑屏
-      const veil = Math.min(0.5, Math.max(0, (t - SHIMMER) / 500) * 0.5);
+      departCtx.clearRect(0, 0, viewW, viewH);
+      const veil = Math.min(0.5, Math.max(0, (t - SHIMMER) / 520) * 0.5);
       if (veil > 0.003) {
-        fctx.fillStyle = "rgba(5, 7, 22, " + veil.toFixed(3) + ")";
-        fctx.fillRect(0, 0, W, H);
+        departCtx.fillStyle = "rgba(5,7,22," + veil.toFixed(3) + ")";
+        departCtx.fillRect(0, 0, viewW, viewH);
       }
 
-      fctx.globalCompositeOperation = "lighter";
-
-      // 卡片中心柔光 bloom：内核亮起，再缓缓熄灭
-      const bt = (t - SHIMMER * 0.4) / 460;
+      departCtx.globalCompositeOperation = "lighter";
+      const bt = (t - SHIMMER * 0.35) / 500;
       if (bt > 0 && bt < 1) {
-        const ease = 1 - Math.pow(1 - bt, 2.4);
-        const rr = data.bloomR * (0.35 + 2.2 * ease);
-        fctx.globalAlpha = 0.28 * (1 - bt);
-        fctx.drawImage(GLOW.white, data.cx - rr, data.cy - rr, rr * 2, rr * 2);
+        const e = 1 - Math.pow(1 - bt, 2.4);
+        const rr = data.bloomR * (0.35 + 2.2 * e);
+        departCtx.globalAlpha = 0.3 * (1 - bt);
+        departCtx.drawImage(GLOW.white, data.cx - rr, data.cy - rr, rr * 2, rr * 2);
       }
 
-      const parts = data.parts;
-      for (let i = 0; i < parts.length; i++) {
-        const p = parts[i];
+      for (let i = 0; i < departParts.length; i++) {
+        const p = departParts[i];
         const lt = t - p.delay;
+        const tw = twinkle(p, wallNow);
+        let x, y, alpha, size;
 
-        let alpha, size, px, py;
         if (lt < 0) {
-          // 待命：原地闪烁（这就是铺满容器的那批星，起飞前后是同一颗）
-          px = p.ox + Math.sin(now / 90 + p.vib) * 0.5;
-          py = p.oy + Math.cos(now / 80 + p.vib) * 0.5;
-          alpha = p.baseA * (0.72 + 0.28 * Math.sin(now / 1000 * p.twS * 2 + p.twP));
+          x = p.ox + Math.sin(wallNow / 90 + p.vib) * 0.45;
+          y = p.oy + Math.cos(wallNow / 82 + p.vib) * 0.45;
+          alpha = p.baseA * tw;
           size = p.size;
-          fctx.globalAlpha = alpha;
-          fctx.fillStyle = p.c0;
-          if (p.hero && !lowQ) {
-            const gr = size * 7;
-            fctx.drawImage(p.sprite, px - gr / 2, py - gr / 2, gr, gr);
-          }
-          if (size < 1.7) fctx.fillRect(px - size / 2, py - size / 2, size, size);
-          else { fctx.beginPath(); fctx.arc(px, py, size, 0, 6.2832); fctx.fill(); }
-          continue;
-        }
-        if (lt >= p.life) continue;
+          p.paint = p.c0;
+        } else {
+          const k = clamp(lt / p.dur, 0, 1);
+          const e = 1 - Math.pow(1 - k, 3);
+          const bend = Math.sin(Math.PI * k) * p.curve;
+          x = p.ox + (p.tx - p.ox) * e + p.nx * bend;
+          y = p.oy + (p.ty - p.oy) * e + p.ny * bend;
+          p.paint = lt < COLOR_SHIFT ? p.c0 : p.c1;
+          size = p.size * (1 + Math.sin(Math.PI * k) * 0.12);
+          alpha = p.baseA * tw;
+          if (!p.target) alpha *= Math.pow(1 - k, 0.68);
 
-        const k = lt / 1000; // 秒
-        const prog = lt / p.life;
-        // 阻尼外扩闭式解：位移 = speed/DRAG * (1 - e^(-DRAG·t))，先快后缓
-        const s = (p.speed / DRAG) * (1 - Math.exp(-DRAG * k));
-        const turb = Math.sin(lt * 0.0042 + p.vib) * p.turbAmp * (1 - prog);
-        const swirl = p.cross * s;
-        px = p.ox + p.nx * s - p.ny * (swirl + turb);
-        py = p.oy + p.ny * s + p.nx * (swirl + turb) - p.rise * k;
-
-        alpha = Math.min(1, lt / 45) * Math.pow(1 - prog, 0.75) * 1.1;
-        if (alpha > 1) alpha = 1;
-        alpha *= 0.72 + 0.28 * Math.sin(now / 1000 * p.twS + p.twP);  // 星空同款闪烁
-        size = p.size * (0.6 + 0.4 * (1 - prog));
-        if (alpha < 0.02) continue;
-
-        fctx.globalAlpha = alpha;
-        fctx.fillStyle = lt < COLOR_SHIFT ? p.c0 : p.c1;
-
-        // 拖尾：只给顶部大星（数量少，性能可控；降质时跳过）
-        if (!lowQ && p.hero) {
-          if (!p.started) { p.started = true; p.lx = px; p.ly = py; }
-          else {
-            const ddx = px - p.lx, ddy = py - p.ly;
-            if (ddx * ddx + ddy * ddy > 9) {
-              fctx.globalAlpha = alpha * 0.35;
-              fctx.strokeStyle = p.c1;
-              fctx.lineWidth = Math.max(0.7, size * 0.55);
-              fctx.beginPath();
-              fctx.moveTo(p.lx, p.ly);
-              fctx.lineTo(px, py);
-              fctx.stroke();
-              fctx.globalAlpha = alpha;
+          if (p.hero && k < 1) {
+            if (!p.started) { p.started = true; p.lx = x; p.ly = y; }
+            else {
+              const ddx = x - p.lx, ddy = y - p.ly;
+              if (ddx * ddx + ddy * ddy > 7) {
+                departCtx.globalAlpha = alpha * 0.34;
+                departCtx.strokeStyle = p.c1;
+                departCtx.lineWidth = Math.max(0.7, size * 0.52);
+                departCtx.beginPath();
+                departCtx.moveTo(p.lx, p.ly);
+                departCtx.lineTo(x, y);
+                departCtx.stroke();
+              }
+              p.lx = x; p.ly = y;
             }
-            p.lx = px; p.ly = py;
           }
         }
-
-        // 顶部大星：光晕 + 十字星芒（与背景近景大星星同款；降质时跳过）
-        if (p.hero && !lowQ) {
-          const gr = size * 7;
-          fctx.drawImage(p.sprite, px - gr / 2, py - gr / 2, gr, gr);
-          fctx.globalAlpha = alpha * 0.5;
-          fctx.strokeStyle = p.c1;
-          fctx.lineWidth = 0.7;
-          fctx.beginPath();
-          fctx.moveTo(px - size * 3.2, py); fctx.lineTo(px + size * 3.2, py);
-          fctx.moveTo(px, py - size * 3.2); fctx.lineTo(px, py + size * 3.2);
-          fctx.stroke();
-          fctx.globalAlpha = alpha;
-        }
-
-        if (size < 1.7) fctx.fillRect(px - size / 2, py - size / 2, size, size);
-        else { fctx.beginPath(); fctx.arc(px, py, size, 0, 6.2832); fctx.fill(); }
+        drawParticle(departCtx, p, x, y, alpha, size, true);
       }
 
-      fctx.globalAlpha = 1;
-      fctx.globalCompositeOperation = "source-over";
-
-      if (t < maxT + 120) raf = requestAnimationFrame(frame);
-      else reset(card);   // 调试模式下自然收尾
+      departCtx.globalAlpha = 1;
+      departCtx.globalCompositeOperation = "source-over";
+      if (DEBUG && t >= 1750) resetDeparture();
+      else departRaf = requestAnimationFrame(frame);
     }
-    raf = requestAnimationFrame(frame);
+    departRaf = requestAnimationFrame(frame);
 
     if (!DEBUG) {
-      setTimeout(function () { location.href = url; }, NAV_DELAY);
-      // 保险：8 秒后无论如何也放行
-      setTimeout(function () { if (running) location.href = url; }, 8000);
+      let navigated = false;
+      const go = function () {
+        if (navigated) return;
+        navigated = true;
+        departState.handoffAt = Date.now();
+        writeWarpState(departState);
+        location.href = url;
+      };
+      navTimer = setTimeout(function () {
+        Promise.race([pageReady, wait(MAX_NETWORK_HOLD)]).then(go, go);
+      }, NAV_DELAY);
+      safetyTimer = setTimeout(go, 4200);
     } else {
-      console.log("[fx-debug] 全动态粒子 " + data.parts.length + " 颗，慢放 ×" + SLOW + "，不跳转");
+      console.log("[fx-debug] 离场粒子 " + departParts.length + " 颗，其中 " + TARGET_COUNT + " 颗铺向正文轮廓；慢放 ×" + SLOW);
     }
   }
 
-  /* ---------------- 事件绑定 ---------------- */
-  transitionCards.forEach(function (card) {
-    const titleLink = card.matches(".post-nav-card") ? card : card.querySelector(".post-title-link");
-    if (!titleLink) return;
-    const url = titleLink.getAttribute("href");
-
-    card.addEventListener("click", function (e) {
-      if (running || e.defaultPrevented) return;
-      // 修饰键 / 非左键 → 保留浏览器原生行为（新标签等）
-      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      const a = e.target.closest("a");
-      // 链接：只接管指向本文章的（标题 / 阅读全文）；卡片其余区域点击也接管
-      const onPostLink = a && (a === titleLink || a.getAttribute("href") === url);
-      if (!onPostLink && a) return;
-      e.preventDefault();
-      start(card, url);
-    });
-  });
-
-  // 从文章页返回（bfcache 恢复）时清理现场
-  window.addEventListener("pageshow", function (e) {
-    if (e.persisted && running) {
-      const card = document.querySelector(".post-card.dissolving, .post-nav-card.dissolving");
-      reset(card);
+  function updateDepartureTarget() {
+    if (!departRunning || !departState) return;
+    resizeCanvas(departCanvas, departCtx);
+    departState.targetRect = measureArticleRect();
+    departState.viewport = { width: window.innerWidth, height: window.innerHeight };
+    for (let i = 0; i < TARGET_COUNT && i < departParts.length; i++) {
+      const p = departParts[i];
+      const dest = targetPoint(departState.targetRect, TARGET_COUNT, i, departState.seed);
+      p.tx = dest.x; p.ty = dest.y;
+      const dx = p.tx - p.ox, dy = p.ty - p.oy;
+      const d = Math.hypot(dx, dy) || 1;
+      p.nx = -dy / d; p.ny = dx / d;
     }
-  });
-  window.addEventListener("resize", function () {
-    if (fx && running) resizeCanvas();
-  }, { passive: true });
+    writeWarpState(departState);
+  }
+
+  function setupDeparture() {
+    const cards = document.querySelectorAll(".post-grid .post-card, .post-nav-cards .post-nav-card");
+    if (!cards.length || REDUCE) return;
+
+    cards.forEach(function (card) {
+      const titleLink = card.matches(".post-nav-card") ? card : card.querySelector(".post-title-link");
+      if (!titleLink) return;
+      const url = titleLink.getAttribute("href");
+
+      card.addEventListener("pointerenter", function (e) {
+        if (e.pointerType !== "touch") warmPage(url);
+      }, { passive: true });
+      card.addEventListener("focusin", function () { warmPage(url); });
+      card.addEventListener("touchstart", function () { warmPage(url); }, { passive: true, once: true });
+
+      card.addEventListener("click", function (e) {
+        if (departRunning || e.defaultPrevented) return;
+        if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        const a = e.target.closest("a");
+        const onPostLink = a && (a === titleLink || a.getAttribute("href") === url);
+        if (!onPostLink && a) return;
+        e.preventDefault();
+        startDeparture(card, url);
+      });
+    });
+
+    window.addEventListener("pageshow", function (e) {
+      if (e.persisted && departRunning) resetDeparture();
+    });
+    window.addEventListener("resize", updateDepartureTarget, { passive: true });
+  }
+
+  /* ---------------- 落地：背景与封面就绪后直接揭开正文 ---------------- */
+  function startArrival() {
+    const state = readWarpState();
+    if (!state || REDUCE) {
+      ROOT.classList.remove("warp-in", "warp-reveal");
+      return;
+    }
+
+    const card = document.querySelector(".prose-wrap .prose-card");
+    if (!card) {
+      ROOT.classList.remove("warp-in", "warp-reveal");
+      return;
+    }
+    let cleaned = false;
+    let cleanupTimer = 0;
+    function cleanup() {
+      if (cleaned) return;
+      cleaned = true;
+      clearTimeout(cleanupTimer);
+      // 先标记本页已经完成转场，再移除临时态，防止通用 page-in 被重新匹配。
+      ROOT.classList.add("warp-complete");
+      ROOT.classList.remove("warp-in", "warp-reveal");
+    }
+
+    const hero = card.querySelector(".post-hero img");
+    let heroReady = Promise.resolve();
+    if (hero && !(hero.complete && hero.naturalWidth > 0)) {
+      heroReady = new Promise(function (resolve) {
+        hero.addEventListener("load", resolve, { once: true });
+        hero.addEventListener("error", resolve, { once: true });
+      });
+    } else if (hero && typeof hero.decode === "function") {
+      heroReady = hero.decode().catch(function () {});
+    }
+
+    const skyReady = window.__starSky && window.__starSky.ready
+      ? window.__starSky.ready : Promise.resolve();
+
+    // 背景星空与封面共同准备好后再揭开；450ms 是异常资源的硬上限。
+    Promise.race([
+      Promise.all([skyReady, heroReady]),
+      wait(450),
+    ]).then(function () {
+      requestAnimationFrame(function () {
+        if (cleaned) return;
+        ROOT.classList.add("warp-reveal");
+        cleanupTimer = setTimeout(cleanup, 950);
+      });
+    });
+
+    window.addEventListener("pageshow", function (e) {
+      if (e.persisted) cleanup();
+    }, { once: true });
+  }
+
+  startArrival();
+  setupDeparture();
 })();
