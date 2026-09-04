@@ -3,7 +3,7 @@
    策略：缓存优先、后台静默更新（stale-while-revalidate）。
    CACHE 版本号与下方 ASSETS 列表由 `npm run build` 自动生成。
    ============================================================ */
-const CACHE = "starisle-20260904021359";
+const CACHE = "starisle-20260904212327";
 
 // ASSETS:START（由 npm run build 生成，勿手改）
 const ASSETS = [
@@ -22,6 +22,13 @@ const ASSETS = [
   "./images/covers/hugo-github.webp",
   "./images/covers/kali-pentest.avif",
   "./images/covers/starlight-train.jpg",
+  "./images/music/Duvet-wide.png",
+  "./images/music/Duvet.jpg",
+  "./images/music/NIGHT-DANCER-wide.png",
+  "./images/music/コトダマ紬ぐ未来-wide.png",
+  "./images/music/コトダマ紬ぐ未来.jpg",
+  "./images/music/鳥の詩-wide.png",
+  "./images/noir-avatar.webp",
   "./images/posts/1a.webp",
   "./images/posts/1b.webp",
   "./images/posts/PyTorch2.jpg",

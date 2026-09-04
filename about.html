@@ -16,9 +16,9 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="canonical" href="https://zhuge-tom.github.io/xingyu/about.html">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="css/style.css?v=20260904021359">
+  <link rel="stylesheet" href="css/style.css?v=20260904212327">
 </head>
-<body>
+<body class="about-page">
   <canvas id="sky"></canvas>
 
   <div class="page">
@@ -38,37 +38,72 @@
       </div>
     </nav>
 
-    <div class="prose-wrap">
+    <div class="prose-wrap about-wrap">
       <article class="prose-card prose fade-in visible">
-        <h1>关于星屿 </h1>
-        <p class="dim">一座漂浮在深空中的小岛，和一个喜欢仰望星空的岛主。</p>
-        <hr>
+        <header class="about-profile">
+          <div class="about-avatar">
+            <img src="images/noir-avatar.webp" alt="诺瓦" width="512" height="512">
+          </div>
+          <div class="about-profile-copy">
+            <span class="page-kicker">ABOUT THE ISLAND</span>
+            <h1>关于星屿</h1>
+            <p class="dim">一座漂浮在深空中的小岛，和一个喜欢仰望星空的岛主。</p>
+            <div class="about-actions">
+              <a class="page-action" href="mailto:3042511277@qq.com">写邮件 <span>→</span></a>
+              <a class="page-action secondary" href="https://github.com/zhuge-Tom" target="_blank" rel="noopener">GitHub <span>↗</span></a>
+            </div>
+          </div>
+        </header>
 
-        <h2>这是什么地方？</h2>
-        <p>「星屿」是朱歌的个人博客，偶尔放一些关于星空与旅途的随笔。</p>
-        <ul>
-          <li><strong>AI</strong> —— 深度学习、大模型与云算力实践；</li>
-          <li><strong>渗透 / Linux</strong> —— Kali 工具与安全学习笔记；</li>
-          <li><strong>折腾</strong> —— hugo、github 与各种搭建踩坑；</li>
-          <li><strong>随笔</strong> —— 星空、旅途与那些闪闪发光的东西。</li>
-        </ul>
+        <div class="about-grid">
+          <section class="about-section about-intro">
+            <span class="section-number">01</span>
+            <h2>这是什么地方？</h2>
+            <p>「星屿」是朱歌的个人博客，偶尔放一些关于星空与旅途的随笔。</p>
+            <ul class="about-topics">
+              <li><strong>AI</strong><span>深度学习、大模型与云算力实践</span></li>
+              <li><strong>渗透 / Linux</strong><span>Kali 工具与安全学习笔记</span></li>
+              <li><strong>折腾</strong><span>hugo、github 与各种搭建踩坑</span></li>
+              <li><strong>随笔</strong><span>星空、旅途与那些闪闪发光的东西</span></li>
+            </ul>
+          </section>
 
-        <h2>关于岛主</h2>
-        <p>朱歌。向往 AI，感触最大的是茅场晶彦的 SAO，还有 vedal 的 neuro——一个是假想世界的终极幻想，另一个是现实世界的真实写照。</p>
-        <blockquote>小时候，曾有人告诉我世界是一个装满了熠熠生辉的宝石箱。但是所谓生存，就是与人争夺这些熠熠生辉的宝石。<br>——即便如此，还是希望用自己的眼睛，去见识那些闪闪发光的事物。</blockquote>
+          <section class="about-section about-owner">
+            <span class="section-number">02</span>
+            <h2>关于岛主</h2>
+            <p>朱歌。向往 AI，感触最大的是茅场晶彦的 SAO，还有 vedal 的 neuro——一个是假想世界的终极幻想，另一个是现实世界的真实写照。</p>
+            <blockquote>小时候，曾有人告诉我世界是一个装满了熠熠生辉的宝石箱。但是所谓生存，就是与人争夺这些熠熠生辉的宝石。<br>——即便如此，还是希望用自己的眼睛，去见识那些闪闪发光的事物。</blockquote>
+          </section>
 
-        <h2>手边</h2>
-        <ul class="constellation-list">
-          <li>PyTorch / 深度学习</li>
-          <li>Kali / 渗透测试</li>
-          <li>Linux</li>
-          <li>hugo / github</li>
-          <li>云算力 / SSH</li>
-          <li>仰望星空</li>
-        </ul>
+          <section class="about-section about-tools">
+            <span class="section-number">03</span>
+            <h2>手边</h2>
+            <ul class="constellation-list">
+              <li>PyTorch / 深度学习</li>
+              <li>Kali / 渗透测试</li>
+              <li>Linux</li>
+              <li>hugo / github</li>
+              <li>云算力 / SSH</li>
+              <li>仰望星空</li>
+            </ul>
+          </section>
 
-        <h2>联系我</h2>
-        <p>邮箱：<code>3042511277@qq.com</code>。如果你也喜欢星空，欢迎来信。</p>
+          <section class="about-section about-contact">
+            <div class="about-contact-copy">
+              <span class="section-number">04</span>
+              <h2>联系我</h2>
+              <p>如果你也喜欢星空，或想聊聊文章里的内容，欢迎来信。</p>
+            </div>
+            <div class="contact-mail-card">
+              <span class="contact-mail-icon" aria-hidden="true">✉</span>
+              <div>
+                <small>电子邮箱</small>
+                <a href="mailto:3042511277@qq.com">3042511277@qq.com</a>
+              </div>
+              <a class="page-action" href="mailto:3042511277@qq.com">写邮件 <span>→</span></a>
+            </div>
+          </section>
+        </div>
 
         <div class="post-nav">
           <a href="index.html">← 返回首页</a>
@@ -83,9 +118,9 @@
   </div>
 
   <button class="back-top" aria-label="回到顶部">↑</button>
-  <script src="js/posts-data.js?v=20260904021359"></script>
-  <script src="js/stars.js?v=20260904021359"></script>
-  <script src="js/music-config.js?v=20260904021359"></script>
-  <script src="js/music-player.js?v=20260904021359"></script>
+  <script src="js/posts-data.js?v=20260904212327"></script>
+  <script src="js/stars.js?v=20260904212327"></script>
+  <script src="js/music-config.js?v=20260904212327"></script>
+  <script src="js/music-player.js?v=20260904212327"></script>
 </body>
 </html>

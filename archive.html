@@ -16,9 +16,9 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="canonical" href="https://zhuge-tom.github.io/xingyu/archive.html">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="css/style.css?v=20260904021359">
+  <link rel="stylesheet" href="css/style.css?v=20260904212327">
 </head>
-<body>
+<body class="archive-page">
   <canvas id="sky"></canvas>
 
   <div class="page">
@@ -38,12 +38,30 @@
       </div>
     </nav>
 
-    <div class="prose-wrap">
+    <div class="prose-wrap archive-wrap">
       <article class="prose-card prose fade-in visible">
-        <h1>归档</h1>
-        <p class="dim">每一篇文章，都是航行日志里的一页。</p>
-        <hr>
-        <div id="archive-list-mount"></div>
+        <header class="inner-page-head">
+          <span class="page-kicker">ARTICLE INDEX</span>
+          <h1>归档</h1>
+          <p class="dim">每一篇文章，都是航行日志里的一页。</p>
+        </header>
+
+        <div class="archive-summary" aria-label="归档概览">
+          <div><strong id="archive-post-count">0</strong><span>篇文章</span></div>
+          <div><strong id="archive-tag-count">0</strong><span>个分类</span></div>
+          <div><strong id="archive-latest">—</strong><span>最近更新</span></div>
+        </div>
+
+        <div class="archive-toolbar">
+          <label class="archive-search">
+            <span aria-hidden="true">⌕</span>
+            <input id="archive-search" type="search" placeholder="搜索标题、摘要或分类" autocomplete="off">
+          </label>
+          <div class="archive-filters" id="archive-filters" aria-label="按分类筛选"></div>
+        </div>
+
+        <div id="archive-list-mount" aria-live="polite"></div>
+        <p class="archive-empty" id="archive-empty" hidden>没有找到匹配的文章，换个关键词试试。</p>
         <div class="post-nav">
           <a href="index.html">← 返回首页</a>
         </div>
@@ -57,9 +75,9 @@
   </div>
 
   <button class="back-top" aria-label="回到顶部">↑</button>
-  <script src="js/posts-data.js?v=20260904021359"></script>
-  <script src="js/stars.js?v=20260904021359"></script>
-  <script src="js/music-config.js?v=20260904021359"></script>
-  <script src="js/music-player.js?v=20260904021359"></script>
+  <script src="js/posts-data.js?v=20260904212327"></script>
+  <script src="js/stars.js?v=20260904212327"></script>
+  <script src="js/music-config.js?v=20260904212327"></script>
+  <script src="js/music-player.js?v=20260904212327"></script>
 </body>
 </html>

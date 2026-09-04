@@ -13,6 +13,8 @@
 - 📖 文章页：阅读进度条、目录、代码高亮 + 复制、图片灯箱、本地留言板「星际信笺」
 - 🌠 首页彩蛋「许个愿」、页脚实时月相、访问统计
 - 📱 PWA：可安装、可离线（Service Worker 缓存优先）
+- 🎵 悬浮音乐播放器：支持播放 / 暂停、上下首与进度跳转；跨页面保留曲目、进度和播放状态，暂停时星球轨道停在当前位置，恢复播放后继续旋转
+- 🖼️ 曲目背景封面：每首歌可配置超宽背景图铺满播放器；被截断的曲名悬浮后可显示并复制完整文字
 - ♿ 尊重 `prefers-reduced-motion`，支持键盘访问；兼容 HTTP(S) 与本地 `file://` 浏览，`scrollbar-gutter: stable` 保证封面开合零错位
 
 ## 本地预览
@@ -39,12 +41,23 @@ js/                 stars.js / night-cinema.js / cover-transition.js / constella
 assets/fonts/       首页封面本地字体子集
 media/              首页封面视频与海报（night-cinema.mp4 / night-cinema-poster.webp）
 images/posts/       文章配图
-images/music/       背景音乐（鳥の詩 · Lia）
+images/music/       本地音乐与曲目背景（音频及对应的超宽封面图）
 tools/              build.js / new-post.js（零依赖构建脚本）
 sw.js               Service Worker（资源列表由构建生成）
 manifest.webmanifest / icon.svg   PWA
 feed.xml / sitemap.xml / robots.txt   订阅与 SEO
 ```
+
+
+## 音乐播放器
+
+曲目统一配置在 `js/music-config.js`。每个条目可填写标题、歌手、音频路径与背景封面路径：
+
+```js
+{ title: "歌曲名", artist: "歌手", src: "images/music/song.wav", cover: "images/music/song-wide.png" }
+```
+
+背景封面建议使用约 **3:1** 的横图；播放器会以 `cover` 模式铺满面板。曲名过长时，将鼠标停在曲名上可显示并复制完整名称。
 
 ## 新增文章（两条命令）
 
@@ -65,3 +78,6 @@ npm run build
 ---
 
 © 2025-2026 星屿 · 朱歌 · 我们都是星尘，终将归于星海
+
+
+

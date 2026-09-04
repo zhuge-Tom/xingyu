@@ -501,22 +501,39 @@
   // 预计阅读时长（按中文约 400 字/分钟）
   const meta = prose && prose.querySelector(".post-meta");
   if (meta) {
-    const chars = prose.textContent.replace(/\s+/g, "").length;
+    const readingCopy = prose.cloneNode(true);
+    readingCopy.querySelectorAll(".post-nav, .related, .post-meta").forEach(function (node) { node.remove(); });
+    const chars = readingCopy.textContent.replace(/\s+/g, "").length;
     const mins = Math.max(1, Math.round(chars / 400));
     const span = document.createElement("span");
     span.textContent = "⏱ 约 " + mins + " 分钟";
     meta.appendChild(span);
+    if (document.body.classList.contains("post-page")) {
+      const count = document.createElement("span");
+      count.className = "post-word-count";
+      count.textContent = "约 " + chars.toLocaleString("zh-CN") + " 字";
+      meta.appendChild(count);
+    }
   }
 
   // 代码块复制按钮
   document.querySelectorAll(".prose pre").forEach(function (pre) {
+    const code = pre.querySelector("code");
+    const className = code ? code.className : "";
+    const matched = className.match(/(?:language-|lang-)([\w-]+)/i);
+    const sample = (code || pre).textContent.trim();
+    const language = matched ? matched[1] : (/^(?:\$\s*)?(?:git|hugo|cd|ping|npm|ssh|python|docker|dns|fping|hping|sudo)\b/im.test(sample) ? "terminal" : "code");
+    const badge = document.createElement("span");
+    badge.className = "code-language";
+    badge.textContent = language;
+    pre.appendChild(badge);
     const btn = document.createElement("button");
     btn.className = "copy-btn";
     btn.type = "button";
     btn.textContent = "复制";
     btn.addEventListener("click", function () {
-      const code = pre.querySelector("code");
-      const text = (code || pre).innerText;
+      const currentCode = pre.querySelector("code");
+      const text = (currentCode || pre).innerText;
       navigator.clipboard.writeText(text).then(function () {
         btn.textContent = "已复制 ✓";
         btn.classList.add("copied");
@@ -677,41 +694,117 @@
     }
   });
 
-  /* ---------------- 归档页时间轴 ---------------- */
+  /* ---------------- 归档页：搜索、分类与文章索引 ---------------- */
   const archiveMount = document.getElementById("archive-list-mount");
   if (archiveMount && posts.length) {
-    const byYear = {};
-    posts.forEach(function (p) {
-      const y = p.date.slice(0, 4);
-      (byYear[y] = byYear[y] || []).push(p);
-    });
-    Object.keys(byYear).sort().reverse().forEach(function (y) {
-      const head = document.createElement("div");
-      head.className = "archive-year";
-      head.textContent = y + " 年 · " + byYear[y].length + " 篇";
-      const ul = document.createElement("ul");
-      ul.className = "archive-list";
-      byYear[y].forEach(function (p) {
-        const li = document.createElement("li");
-        const a = document.createElement("a");
-        a.className = "archive-link";
-        a.href = ROOT + p.url;
-        const d = document.createElement("span");
-        d.className = "a-date";
-        d.textContent = p.date.slice(5);
-        const t = document.createElement("span");
-        t.className = "a-title";
-        t.textContent = p.title;
-        const g = document.createElement("span");
-        g.className = "post-tag";
-        g.textContent = p.tag;
-        a.appendChild(d); a.appendChild(t); a.appendChild(g);
-        li.appendChild(a);
-        ul.appendChild(li);
+    const input = document.getElementById("archive-search");
+    const filters = document.getElementById("archive-filters");
+    const empty = document.getElementById("archive-empty");
+    const tags = Array.from(new Set(posts.map(function (p) { return p.tag; })));
+    let activeTag = "all";
+
+    const countEl = document.getElementById("archive-post-count");
+    const tagEl = document.getElementById("archive-tag-count");
+    const latestEl = document.getElementById("archive-latest");
+    if (countEl) countEl.textContent = posts.length;
+    if (tagEl) tagEl.textContent = tags.length;
+    if (latestEl) latestEl.textContent = posts[0].date.slice(5).replace("-", ".");
+
+    function addFilter(label, value) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "archive-filter-btn" + (value === "all" ? " active" : "");
+      btn.dataset.tag = value;
+      btn.textContent = label;
+      filters.appendChild(btn);
+    }
+    if (filters) {
+      addFilter("全部 " + posts.length, "all");
+      tags.forEach(function (tag) {
+        const total = posts.filter(function (p) { return p.tag === tag; }).length;
+        addFilter(tag + " " + total, tag);
       });
-      archiveMount.appendChild(head);
-      archiveMount.appendChild(ul);
-    });
+    }
+
+    function renderArchive() {
+      const query = input ? input.value.trim().toLowerCase() : "";
+      const visible = posts.filter(function (p) {
+        const inTag = activeTag === "all" || p.tag === activeTag;
+        const inQuery = !query || (p.title + " " + p.excerpt + " " + p.tag).toLowerCase().indexOf(query) !== -1;
+        return inTag && inQuery;
+      });
+      const byYear = {};
+      visible.forEach(function (p) {
+        const y = p.date.slice(0, 4);
+        (byYear[y] = byYear[y] || []).push(p);
+      });
+      archiveMount.innerHTML = "";
+      if (empty) empty.hidden = visible.length > 0;
+
+      Object.keys(byYear).sort().reverse().forEach(function (y) {
+        const head = document.createElement("div");
+        head.className = "archive-year";
+        head.textContent = y + " 年 · " + byYear[y].length + " 篇";
+        const ul = document.createElement("ul");
+        ul.className = "archive-list";
+        byYear[y].forEach(function (p) {
+          const li = document.createElement("li");
+          const a = document.createElement("a");
+          a.className = "archive-link";
+          a.href = ROOT + p.url;
+
+          const cover = document.createElement("img");
+          cover.className = "archive-cover";
+          cover.src = ROOT + p.cover;
+          cover.alt = "";
+          cover.loading = "lazy";
+
+          const copy = document.createElement("span");
+          copy.className = "archive-copy";
+          const title = document.createElement("span");
+          title.className = "a-title";
+          title.textContent = p.title;
+          const excerpt = document.createElement("span");
+          excerpt.className = "archive-excerpt";
+          excerpt.textContent = p.excerpt;
+          copy.appendChild(title);
+          copy.appendChild(excerpt);
+
+          const meta = document.createElement("span");
+          meta.className = "archive-meta";
+          const date = document.createElement("span");
+          date.className = "a-date";
+          date.textContent = p.date;
+          const tag = document.createElement("span");
+          tag.className = "post-tag";
+          tag.textContent = p.tag;
+          meta.appendChild(date);
+          meta.appendChild(tag);
+
+          a.appendChild(cover);
+          a.appendChild(copy);
+          a.appendChild(meta);
+          li.appendChild(a);
+          ul.appendChild(li);
+        });
+        archiveMount.appendChild(head);
+        archiveMount.appendChild(ul);
+      });
+    }
+
+    if (filters) {
+      filters.addEventListener("click", function (e) {
+        const btn = e.target.closest(".archive-filter-btn");
+        if (!btn) return;
+        activeTag = btn.dataset.tag;
+        filters.querySelectorAll(".archive-filter-btn").forEach(function (item) {
+          item.classList.toggle("active", item === btn);
+        });
+        renderArchive();
+      });
+    }
+    if (input) input.addEventListener("input", renderArchive);
+    renderArchive();
   }
 
   /* ---------------- 首页统计条（数字滚动） ---------------- */
@@ -722,7 +815,6 @@
       posts: posts.length,
       tags: new Set(posts.map(function (p) { return p.tag; })).size,
       days: Math.max(1, Math.ceil((Date.now() - LAUNCH) / 86400000)),
-      stars: window.__starCount || 0,
     };
     function countUp(el, to) {
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -755,11 +847,15 @@
     let age = ((Date.now() - NEW_MOON) / 86400000) % SYNODIC;
     if (age < 0) age += SYNODIC;
     const idx = Math.floor((age / SYNODIC) * 8 + 0.5) % 8;
-    const emoji = ["🌑", "🌒", "🌓", "🌔", "🌕", "🌖", "🌗", "🌘"][idx];
     const name = ["新月", "娥眉月", "上弦月", "盈凸月", "满月", "亏凸月", "下弦月", "残月"][idx];
     const line = document.createElement("p");
     line.className = "moon-line";
-    line.textContent = "今夜月相 " + emoji + " " + name + " · 月龄约 " + Math.round(age) + " 天";
+    line.appendChild(document.createTextNode("今夜月相 "));
+    const moon = document.createElement("span");
+    moon.className = "moon-phase moon-phase-" + idx;
+    moon.setAttribute("aria-hidden", "true");
+    line.appendChild(moon);
+    line.appendChild(document.createTextNode(" " + name + " · 月龄约 " + Math.round(age) + " 天"));
     footer.insertBefore(line, footer.querySelector("p"));
   }
 
@@ -805,6 +901,7 @@
 
   /* ---------------- 悬浮目录 ---------------- */
   const article = document.querySelector(".prose-wrap .prose");
+  let mobileToc = null;
   if (article) {
     const heads = article.querySelectorAll("h2");
     if (heads.length >= 2) {
@@ -834,7 +931,81 @@
       }
       window.addEventListener("scroll", syncToc, { passive: true });
       syncToc();
+
+      if (document.body.classList.contains("post-page")) {
+        mobileToc = document.createElement("div");
+        mobileToc.className = "mobile-toc-sheet";
+        mobileToc.setAttribute("aria-hidden", "true");
+        const panel = document.createElement("nav");
+        panel.className = "mobile-toc-panel";
+        panel.setAttribute("aria-label", "文章目录");
+        const panelHead = document.createElement("div");
+        panelHead.className = "mobile-toc-head";
+        panelHead.innerHTML = '<span>文章目录</span><button class="mobile-toc-close" type="button" aria-label="关闭目录">×</button>';
+        panel.appendChild(panelHead);
+        heads.forEach(function (h) {
+          const a = document.createElement("a");
+          a.href = "#" + h.id;
+          a.textContent = h.textContent;
+          panel.appendChild(a);
+        });
+        mobileToc.appendChild(panel);
+        document.body.appendChild(mobileToc);
+
+        function closeMobileToc() {
+          mobileToc.classList.remove("open");
+          mobileToc.setAttribute("aria-hidden", "true");
+          document.body.style.overflow = "";
+        }
+        mobileToc.addEventListener("click", function (e) {
+          if (e.target === mobileToc || e.target.closest(".mobile-toc-close") || e.target.closest("a")) closeMobileToc();
+        });
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape" && mobileToc.classList.contains("open")) closeMobileToc();
+        });
+      }
     }
+  }
+
+  /* ---------------- 文章实用工具：目录 + 专注阅读 ---------------- */
+  if (article && document.body.classList.contains("post-page")) {
+    const tools = document.createElement("div");
+    tools.className = "reading-tools";
+    tools.setAttribute("aria-label", "阅读工具");
+
+    if (mobileToc) {
+      const tocButton = document.createElement("button");
+      tocButton.type = "button";
+      tocButton.className = "reading-tool mobile-toc-toggle";
+      tocButton.innerHTML = '<span class="reading-tool-icon" aria-hidden="true">☰</span>目录';
+      tocButton.addEventListener("click", function () {
+        mobileToc.classList.add("open");
+        mobileToc.setAttribute("aria-hidden", "false");
+        document.body.style.overflow = "hidden";
+        const close = mobileToc.querySelector(".mobile-toc-close");
+        if (close) close.focus();
+      });
+      tools.appendChild(tocButton);
+    }
+
+    const focusButton = document.createElement("button");
+    focusButton.type = "button";
+    focusButton.className = "reading-tool";
+    focusButton.setAttribute("aria-pressed", "false");
+    focusButton.innerHTML = '<span class="reading-tool-icon" aria-hidden="true">◐</span><span class="reading-tool-label">专注</span>';
+    function setFocus(on) {
+      document.body.classList.toggle("reading-focus", on);
+      focusButton.setAttribute("aria-pressed", String(on));
+      focusButton.querySelector(".reading-tool-label").textContent = on ? "退出" : "专注";
+    }
+    focusButton.addEventListener("click", function () {
+      setFocus(!document.body.classList.contains("reading-focus"));
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && document.body.classList.contains("reading-focus")) setFocus(false);
+    });
+    tools.appendChild(focusButton);
+    document.body.appendChild(tools);
   }
 
   /* ---------------- 上一篇 / 下一篇：封面预览卡片 ---------------- */

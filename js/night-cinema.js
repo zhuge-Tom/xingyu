@@ -9,6 +9,7 @@
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const EASE = "transform 0.85s cubic-bezier(.22,.82,.2,1), opacity 0.85s cubic-bezier(.22,.82,.2,1)";
   const TOP = 8;
+  const SEEN_KEY = "starisle-cinema-seen-at";
 
   let open = document.documentElement.classList.contains("cinema-on");
   let dragging = false;
@@ -35,6 +36,7 @@
   }
 
   function setOpen(next, instant) {
+    const wasOpen = open;
     paint(next ? 0 : -vh(), !instant);
     open = next;
     document.documentElement.classList.toggle("cinema-on", open);
@@ -48,6 +50,9 @@
       video.classList.add("is-on");
       if (open) video.play().catch(function () {});
       else video.pause();
+    }
+    if (wasOpen && !open) {
+      try { localStorage.setItem(SEEN_KEY, String(Date.now())); } catch (e) {}
     }
   }
 

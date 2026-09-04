@@ -5,15 +5,15 @@
   var root = document.createElement("section");
   root.className = "star-music collapsed";
   root.setAttribute("aria-label", "音乐播放器");
-  root.innerHTML = '<div class="music-particles" aria-hidden="true"></div><button class="music-star" type="button" aria-label="展开音乐播放器" aria-expanded="false"><span>✦</span></button><div class="music-panel" aria-hidden="true"><button class="music-collapse" type="button" aria-label="收拢为星星">×</button><div class="music-orbit" aria-hidden="true"><i></i><i></i><i></i></div><div class="music-copy"><strong class="music-title"></strong><span class="music-artist"></span></div><div class="music-controls"><button class="music-prev" type="button" aria-label="上一首">‹</button><button class="music-play" type="button" aria-label="播放">▶</button><button class="music-next" type="button" aria-label="下一首">›</button></div><div class="music-progress"><span></span></div></div>';
+  root.innerHTML = '<div class="music-particles" aria-hidden="true"></div><button class="music-star" type="button" aria-label="展开音乐播放器" aria-expanded="false"><span>✦</span></button><div class="music-panel" aria-hidden="true"><button class="music-collapse" type="button" aria-label="收拢为星星">×</button><div class="music-orbit" aria-hidden="true"><i></i><i></i><i></i></div><div class="music-copy"><strong class="music-title"></strong><span class="music-artist"></span><div class="music-title-tooltip" role="tooltip"></div></div><div class="music-controls"><button class="music-prev" type="button" aria-label="上一首">‹</button><button class="music-play" type="button" aria-label="播放">▶</button><button class="music-next" type="button" aria-label="下一首">›</button></div><div class="music-progress"><span></span></div></div>';
   document.body.appendChild(root);
-  var audio = new Audio(), index = 0, star = root.querySelector(".music-star"), panel = root.querySelector(".music-panel"), title = root.querySelector(".music-title"), artist = root.querySelector(".music-artist"), play = root.querySelector(".music-play"), progress = root.querySelector(".music-progress"), progressFill = progress.querySelector("span");
+  var audio = new Audio(), index = 0, star = root.querySelector(".music-star"), panel = root.querySelector(".music-panel"), title = root.querySelector(".music-title"), artist = root.querySelector(".music-artist"), titleTooltip = root.querySelector(".music-title-tooltip"), play = root.querySelector(".music-play"), progress = root.querySelector(".music-progress"), progressFill = progress.querySelector("span");
   var STATE_KEY = "starisle-music-state-v1", unloading = false, shouldPlay = false, unlockBound = false;
   audio.preload = "metadata";
-  function readState() { try { return JSON.parse(sessionStorage.getItem(STATE_KEY)) || null; } catch (e) { return null; } }
+  function readState() { try { return JSON.parse(sessionStorage.getItem(STATE_KEY)) || null; } catch (e) { return null; } } function updateTitleTooltip() { var truncated = title.scrollWidth > title.clientWidth + 1; title.parentNode.setAttribute("data-title-truncated", String(truncated)); } window.addEventListener("resize", updateTitleTooltip);
   function saveState() { try { sessionStorage.setItem(STATE_KEY, JSON.stringify({ index: index, time: audio.currentTime || 0, playing: shouldPlay, expanded: root.classList.contains("expanded"), savedAt: Date.now() })); } catch (e) {} }
   function path(src) { return /^(https?:|data:|\/)/.test(src) || !/\/posts\//.test(location.pathname) ? src : "../" + src; }
-  function loadTrack(next) { index = (next + config.tracks.length) % config.tracks.length; var track = config.tracks[index]; title.textContent = track.title || "未命名星轨"; artist.textContent = track.artist || "未知艺术家"; audio.src = path(track.src); audio.load(); progressFill.style.width = "0%"; }
+  function loadTrack(next) { index = (next + config.tracks.length) % config.tracks.length; var track = config.tracks[index]; var displayTitle = track.title || "未命名星轨"; title.textContent = displayTitle; titleTooltip.textContent = displayTitle; window.requestAnimationFrame(updateTitleTooltip); artist.textContent = track.artist || "未知艺术家"; if (track.cover) { panel.style.setProperty("--music-track-background", 'url("' + new URL(path(track.cover), location.href).href.replace(/"/g, "%22") + '")'); panel.classList.add("has-track-background"); } else { panel.style.removeProperty("--music-track-background"); panel.classList.remove("has-track-background"); } audio.src = path(track.src); audio.load(); progressFill.style.width = "0%"; }
   function unlockPlayback() { unlockBound = false; if (shouldPlay && audio.paused) attemptPlayback(); }
   function attemptPlayback() { audio.play().catch(function () { setPlaying(false); if (!unlockBound) { unlockBound = true; document.addEventListener("pointerdown", unlockPlayback, { once: true, capture: true }); document.addEventListener("keydown", unlockPlayback, { once: true, capture: true }); } }); }
   function togglePlayback() { if (audio.paused) { shouldPlay = true; saveState(); attemptPlayback(); } else { shouldPlay = false; audio.pause(); saveState(); } }
@@ -42,3 +42,10 @@
     if (config.autoplay) { shouldPlay = true; attemptPlayback(); }
   }
 })();
+
+
+
+
+
+
+
