@@ -1183,7 +1183,7 @@ body.atlas-page {
 
 /* 星空音乐播放器 */
 .music-collapse { position: absolute; top: .35rem; right: .45rem; z-index: 2; width: 25px; height: 25px; border: 0; border-radius: 50%; color: var(--text-dim); background: transparent; cursor: pointer; font: 1.3rem/1 var(--font); }.music-collapse:hover { color: var(--text); background: rgba(255,255,255,.12); }
-.star-music { position: fixed; right: 1.55rem; bottom: 1.55rem; z-index: 250; width: 310px; height: 112px; }.music-star { position: absolute; right: 6px; bottom: 6px; z-index: 3; width: 52px; height: 52px; border: 0; border-radius: 50%; color: #fff5bf; background: radial-gradient(circle, rgba(255,230,139,.35), rgba(122,162,255,.12) 45%, transparent 70%); cursor: pointer; font-size: 2.1rem; text-shadow: 0 0 8px #fff, 0 0 22px var(--gold); transition: transform .55s ease, opacity .25s; animation: music-star-pulse 2.3s ease-in-out infinite; }.music-star:hover { transform: scale(1.16); }.music-panel { position: absolute; inset: 0; display: flex; align-items: center; gap: .8rem; padding: 1rem 1.1rem; border: 1px solid rgba(180,195,255,.35); border-radius: 18px; background: linear-gradient(120deg, rgba(13,19,52,.94), rgba(44,25,83,.88)); box-shadow: 0 12px 38px rgba(0,0,0,.35), 0 0 30px rgba(122,162,255,.17); backdrop-filter: blur(15px); transform-origin: right bottom; transition: transform .55s cubic-bezier(.18,.8,.22,1), opacity .35s; }.collapsed .music-panel { opacity: 0; pointer-events: none; transform: scale(.15); }.expanded .music-star { opacity: 0; pointer-events: none; transform: scale(1.9); animation: none; }.music-orbit { width: 58px; height: 58px; flex: 0 0 auto; position: relative; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff6bf 0 3%, #9eb8ff 10%, #342260 52%, #0e1338 70%); box-shadow: 0 0 22px rgba(169,190,255,.55); }.music-orbit::before, .music-orbit i { content: ""; position: absolute; inset: -5px; border: 1px solid rgba(255,220,125,.48); border-radius: 50%; transform: rotate(25deg) scaleY(.42); }.music-orbit i:nth-child(2) { transform: rotate(85deg) scaleY(.42); }.music-orbit i:nth-child(3) { transform: rotate(145deg) scaleY(.42); }.music-orbit, .music-orbit::before, .music-orbit i { animation: orbit-spin 6s linear infinite; animation-play-state: paused; }.music-orbit i:nth-child(2) { animation-direction: reverse; }.music-orbit i:nth-child(3) { animation-duration: 4s; }.playing .music-orbit, .playing .music-orbit::before, .playing .music-orbit i { animation-play-state: running; }.music-copy { min-width: 0; flex: 1; display: flex; flex-direction: column; line-height: 1.35; }.music-copy strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .95rem; }.music-copy span { color: var(--text-dim); font-size: .75rem; margin-top: .28rem; }.music-controls { display: flex; align-items: center; gap: .2rem; }.music-controls button { width: 29px; height: 29px; border: 0; border-radius: 50%; color: var(--text); background: transparent; cursor: pointer; font: 1.35rem/1 var(--font); }.music-controls button:hover { background: rgba(255,255,255,.12); }.music-controls .music-play { width: 36px; height: 36px; color: #151735; background: var(--gold); font-size: .95rem; }.music-progress { position: absolute; left: 84px; right: 1.1rem; bottom: .75rem; height: 3px; border-radius: 9px; background: rgba(255,255,255,.16); cursor: pointer; overflow: hidden; }.music-progress span { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, var(--accent), var(--gold)); }.music-particles { position: absolute; right: 30px; bottom: 30px; z-index: 4; pointer-events: none; }.music-particles b { position: absolute; color: #fff3b5; font-size: 1rem; text-shadow: 0 0 9px #fff; animation: music-scatter .9s var(--delay) cubic-bezier(.12,.8,.25,1) both; }@keyframes music-star-pulse { 0%,100% { filter: brightness(.9); } 50% { filter: brightness(1.45); } }@keyframes music-scatter { 0% { opacity: 0; transform: translate(0,0) scale(.2) rotate(0); } 22% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--x),var(--y)) scale(1.25) rotate(180deg); } }@keyframes orbit-spin { to { transform: rotate(360deg); } }
+.star-music { position: fixed; right: 1.55rem; bottom: 1.55rem; z-index: 250; width: 310px; height: 112px; }.music-star { position: absolute; right: 6px; bottom: 6px; z-index: 3; width: 52px; height: 52px; border: 0; border-radius: 50%; color: #fff5bf; background: radial-gradient(circle, rgba(255,230,139,.35), rgba(122,162,255,.12) 45%, transparent 70%); cursor: pointer; font-size: 2.1rem; text-shadow: 0 0 8px #fff, 0 0 22px var(--gold); transition: transform .55s ease, opacity .25s; animation: music-star-pulse 2.3s ease-in-out infinite; }.music-star:hover { transform: scale(1.16); }.music-panel { position: absolute; inset: 0; display: flex; align-items: center; gap: .8rem; padding: 1rem 1.1rem; border: 1px solid rgba(180,195,255,.35); border-radius: 18px; background: linear-gradient(120deg, rgba(13,19,52,.94), rgba(44,25,83,.88)); box-shadow: 0 12px 38px rgba(0,0,0,.35), 0 0 30px rgba(122,162,255,.17); backdrop-filter: blur(15px); transform-origin: right bottom; transition: transform .55s cubic-bezier(.18,.8,.22,1), opacity .35s; }.collapsed .music-panel { opacity: 0; pointer-events: none; transform: scale(.15); }.expanded .music-star { opacity: 0; pointer-events: none; transform: scale(1.9); animation: none; }.music-orbit { width: 58px; height: 58px; flex: 0 0 auto; position: relative; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff6bf 0 3%, #9eb8ff 10%, #342260 52%, #0e1338 70%); box-shadow: 0 0 22px rgba(169,190,255,.55); }.music-orbit::before, .music-orbit i { --orbit-angle: 25deg; content: ""; position: absolute; inset: -5px; border: 1px solid rgba(255,220,125,.48); border-radius: 50%; transform: rotate(var(--orbit-angle)) scaleY(.42); }.music-orbit i:nth-child(2) { --orbit-angle: 85deg; }.music-orbit i:nth-child(3) { --orbit-angle: 145deg; }.music-orbit { animation: orbit-core-spin 6s linear infinite; animation-play-state: paused; }.music-orbit::before, .music-orbit i { animation: orbit-ring-spin 6s linear infinite; animation-play-state: paused; }.music-orbit i:nth-child(2) { animation-direction: reverse; }.music-orbit i:nth-child(3) { animation-duration: 4s; }.playing .music-orbit, .playing .music-orbit::before, .playing .music-orbit i { animation-play-state: running; }.music-copy { min-width: 0; flex: 1; display: flex; flex-direction: column; line-height: 1.35; }.music-copy strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .95rem; }.music-copy span { color: var(--text-dim); font-size: .75rem; margin-top: .28rem; }.music-controls { display: flex; align-items: center; gap: .2rem; }.music-controls button { width: 29px; height: 29px; border: 0; border-radius: 50%; color: var(--text); background: transparent; cursor: pointer; font: 1.35rem/1 var(--font); }.music-controls button:hover { background: rgba(255,255,255,.12); }.music-controls .music-play { width: 36px; height: 36px; color: #151735; background: var(--gold); font-size: .95rem; }.music-progress { position: absolute; left: 84px; right: 1.1rem; bottom: .75rem; height: 3px; border-radius: 9px; background: rgba(255,255,255,.16); cursor: pointer; overflow: hidden; }.music-progress span { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, var(--accent), var(--gold)); }.music-particles { position: absolute; right: 30px; bottom: 30px; z-index: 4; pointer-events: none; }.music-particles b { position: absolute; color: #fff3b5; font-size: 1rem; text-shadow: 0 0 9px #fff; animation: music-scatter .9s var(--delay) cubic-bezier(.12,.8,.25,1) both; }@keyframes music-star-pulse { 0%,100% { filter: brightness(.9); } 50% { filter: brightness(1.45); } }@keyframes music-scatter { 0% { opacity: 0; transform: translate(0,0) scale(.2) rotate(0); } 22% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--x),var(--y)) scale(1.25) rotate(180deg); } }@keyframes orbit-core-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }@keyframes orbit-ring-spin { from { transform: rotate(var(--orbit-angle)) scaleY(.42); } to { transform: rotate(calc(var(--orbit-angle) + 360deg)) scaleY(.42); } }
 
 /* ---------------- 键盘焦点可见 ---------------- */
 a:focus-visible,
@@ -1315,28 +1315,21 @@ html { scrollbar-color: rgba(122, 162, 255, 0.25) transparent; scrollbar-width: 
 
 /* 文章工具：仅保留目录、专注阅读和既有的回到顶部。 */
 .reading-tools {
-  position: fixed;
-  left: max(1.2rem, calc(50% - 570px));
-  top: 50%;
-  z-index: 86;
-  display: flex;
-  flex-direction: column;
-  gap: .55rem;
-  transform: translateY(-50%);
+  display: none;
 }
 .reading-tool {
-  width: 48px;
-  min-height: 48px;
-  padding: .38rem;
+  width: 44px;
+  min-height: 44px;
+  padding: .32rem;
   border: 1px solid var(--card-border);
-  border-radius: 15px;
-  background: rgba(12, 17, 44, .74);
+  border-radius: 13px;
+  background: rgba(12, 17, 44, .66);
   color: var(--text-dim);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  font: 600 .72rem/1.25 var(--font);
+  font: 500 .68rem/1.2 var(--font);
   cursor: pointer;
-  box-shadow: 0 10px 30px rgba(2, 5, 20, .2);
+  box-shadow: 0 8px 24px rgba(2, 5, 20, .16);
   transition: color .25s, border-color .25s, transform .25s, background .25s;
 }
 .reading-tool:hover,
@@ -1346,15 +1339,45 @@ html { scrollbar-color: rgba(122, 162, 255, 0.25) transparent; scrollbar-width: 
   background: rgba(54, 60, 119, .76);
   transform: translateY(-2px);
 }
-.reading-tool-icon { display: block; margin-bottom: .15rem; font-size: 1rem; }
+.reading-tool-icon { display: block; margin-bottom: .12rem; font-size: .9rem; }
+.reading-focus-toggle {
+  position: absolute;
+  top: 50%;
+  right: 2.7vw;
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #aeb8d8;
+  font: 500 1rem/1 var(--font);
+  cursor: pointer;
+  box-shadow: none;
+  transform: translateY(-50%);
+  transition: color .22s, transform .22s, text-shadow .22s;
+}
+.reading-focus-toggle:hover,
+.reading-focus-toggle[aria-pressed="true"] {
+  color: #d5c8ff;
+  transform: translateY(-50%) scale(1.08);
+  text-shadow: 0 0 10px rgba(157, 132, 255, .5);
+}
 .mobile-toc-toggle { display: none; }
 .mobile-toc-sheet { display: none; }
 
-.post-page.reading-focus .navbar,
 .post-page.reading-focus .footer,
 .post-page.reading-focus .toc,
 .post-page.reading-focus .star-music,
 .post-page.reading-focus .related { opacity: .08; pointer-events: none; }
+.post-page.reading-focus .navbar { background: transparent; box-shadow: none; backdrop-filter: none; }
+.post-page.reading-focus .navbar .logo,
+.post-page.reading-focus .navbar .nav-links,
+.post-page.reading-focus .navbar .search-open,
+.post-page.reading-focus .navbar .burger { opacity: .08; pointer-events: none; }
 .post-page.reading-focus #sky { opacity: .28; }
 .post-page.reading-focus .prose-card {
   background: rgba(9, 13, 35, .94);
@@ -1563,7 +1586,6 @@ html { scrollbar-color: rgba(122, 162, 255, 0.25) transparent; scrollbar-width: 
 .about-page .back-top { bottom: 6rem; }
 
 @media (max-width: 1120px) {
-  .reading-tools { left: .8rem; top: auto; bottom: 6.2rem; transform: none; }
   .toc { left: auto; right: 1rem; }
 }
 
@@ -1580,8 +1602,9 @@ html { scrollbar-color: rgba(122, 162, 255, 0.25) transparent; scrollbar-width: 
   .post-page .post-hero { margin: -1.2rem -1.2rem 1.3rem; border-radius: 18px 18px 0 0; aspect-ratio: 16 / 8.4; }
   .post-page .prose { font-size: .97rem; line-height: 1.86; }
   .post-page .prose h1 { font-size: 1.65rem; }
-  .reading-tools { left: .75rem; bottom: 1rem; flex-direction: row; }
-  .reading-tool { width: 46px; min-height: 46px; }
+  .reading-tools { position: fixed; left: .75rem; bottom: 1rem; z-index: 86; display: flex; flex-direction: row; gap: .55rem; }
+  .reading-tool { width: 42px; min-height: 42px; }
+  .reading-focus-toggle { right: .65rem; width: 30px; height: 30px; flex-basis: 30px; font-size: .92rem; }
   .mobile-toc-toggle { display: block; }
   .mobile-toc-sheet {
     position: fixed;
@@ -2069,3 +2092,50 @@ html.cinema-on .night-cinema,
 
 /* 封面完成下载和解码前不显示播放器，避免渐进加载残影。 */
 .star-music.cover-preloading { visibility: hidden; }
+
+
+/* 每张曲目封面使用独立的标题配色，兼顾封面氛围与可读性。 */
+.music-panel.has-track-background .music-title {
+  font-family: "Segoe UI Variable Text", "Microsoft YaHei UI", var(--font);
+  font-weight: 700;
+  letter-spacing: .025em;
+}
+.music-panel.has-track-background .music-artist {
+  font-family: "Segoe UI Variable Text", "Microsoft YaHei UI", var(--font);
+  font-weight: 500;
+  letter-spacing: .06em;
+}
+.music-panel.music-theme-air .music-title {
+  color: #3b2868;
+  -webkit-text-stroke: 0;
+  text-shadow: none;
+}
+.music-panel.music-theme-air .music-artist {
+  color: #5d4a80;
+  text-shadow: none;
+}
+.music-panel.music-theme-duvet .music-title {
+  color: #c89cff;
+  text-shadow: 0 1px 3px rgba(7,10,34,.9);
+}
+.music-panel.music-theme-duvet .music-artist {
+  color: #c89cff;
+  text-shadow: 0 1px 3px rgba(7,10,34,.9);
+}
+.music-panel.music-theme-night-dancer .music-title {
+  color: #ffe8aa;
+  text-shadow: 0 1px 3px rgba(25,13,24,.95), 0 0 7px rgba(255,198,112,.42);
+}
+.music-panel.music-theme-night-dancer .music-artist {
+  color: #ffe8aa;
+  text-shadow: 0 1px 3px rgba(25,13,24,.95), 0 0 7px rgba(255,198,112,.42);
+}
+.music-panel.music-theme-kotodama .music-title {
+  color: #c9b4ff;
+  -webkit-text-stroke: 0;
+  text-shadow: 0 1px 3px rgba(20,10,48,.9);
+}
+.music-panel.music-theme-kotodama .music-artist {
+  color: #aa92dc;
+  text-shadow: 0 1px 3px rgba(20,10,48,.9);
+}

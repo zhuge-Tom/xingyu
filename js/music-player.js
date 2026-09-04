@@ -35,6 +35,12 @@
     }
     return coverPromises[url];
   }
+  function applyTrackTheme(theme) {
+    ["air", "duvet", "night-dancer", "kotodama"].forEach(function (name) {
+      panel.classList.remove("music-theme-" + name);
+    });
+    if (theme) panel.classList.add("music-theme-" + theme);
+  }
   function preloadAllCovers(activeIndex) {
     config.tracks.forEach(function (track, trackIndex) {
       if (track.cover) preloadCover(track.cover, trackIndex === activeIndex ? "high" : "low");
@@ -47,6 +53,7 @@
     title.textContent = displayTitle; titleTooltip.textContent = displayTitle;
     window.requestAnimationFrame(updateTitleTooltip);
     artist.textContent = track.artist || "未知艺术家";
+    applyTrackTheme(track.theme);
     if (track.cover) {
       preloadCover(track.cover, "high").then(function (url) {
         if (request !== coverSequence) return;

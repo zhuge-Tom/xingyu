@@ -969,11 +969,10 @@
 
   /* ---------------- 文章实用工具：目录 + 专注阅读 ---------------- */
   if (article && document.body.classList.contains("post-page")) {
-    const tools = document.createElement("div");
-    tools.className = "reading-tools";
-    tools.setAttribute("aria-label", "阅读工具");
-
     if (mobileToc) {
+      const tools = document.createElement("div");
+      tools.className = "reading-tools";
+      tools.setAttribute("aria-label", "阅读工具");
       const tocButton = document.createElement("button");
       tocButton.type = "button";
       tocButton.className = "reading-tool mobile-toc-toggle";
@@ -986,17 +985,21 @@
         if (close) close.focus();
       });
       tools.appendChild(tocButton);
+      document.body.appendChild(tools);
     }
 
     const focusButton = document.createElement("button");
     focusButton.type = "button";
-    focusButton.className = "reading-tool";
+    focusButton.className = "reading-focus-toggle";
     focusButton.setAttribute("aria-pressed", "false");
-    focusButton.innerHTML = '<span class="reading-tool-icon" aria-hidden="true">◐</span><span class="reading-tool-label">专注</span>';
+    focusButton.setAttribute("aria-label", "开启专注模式");
+    focusButton.title = "开启专注模式";
+    focusButton.innerHTML = '<span aria-hidden="true">◐</span>';
     function setFocus(on) {
       document.body.classList.toggle("reading-focus", on);
       focusButton.setAttribute("aria-pressed", String(on));
-      focusButton.querySelector(".reading-tool-label").textContent = on ? "退出" : "专注";
+      focusButton.setAttribute("aria-label", on ? "退出专注模式" : "开启专注模式");
+      focusButton.title = on ? "退出专注模式" : "开启专注模式";
     }
     focusButton.addEventListener("click", function () {
       setFocus(!document.body.classList.contains("reading-focus"));
@@ -1004,8 +1007,8 @@
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape" && document.body.classList.contains("reading-focus")) setFocus(false);
     });
-    tools.appendChild(focusButton);
-    document.body.appendChild(tools);
+    const navRight = document.querySelector(".navbar .nav-right");
+    (navRight || document.body).appendChild(focusButton);
   }
 
   /* ---------------- 上一篇 / 下一篇：封面预览卡片 ---------------- */
