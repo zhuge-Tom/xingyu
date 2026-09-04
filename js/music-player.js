@@ -3,17 +3,69 @@
   var config = window.STAR_MUSIC_CONFIG;
   if (!config || !config.enabled || !config.tracks || !config.tracks.length) return;
   var root = document.createElement("section");
-  root.className = "star-music collapsed";
+  root.className = "star-music collapsed cover-preloading";
   root.setAttribute("aria-label", "音乐播放器");
   root.innerHTML = '<div class="music-particles" aria-hidden="true"></div><button class="music-star" type="button" aria-label="展开音乐播放器" aria-expanded="false"><span>✦</span></button><div class="music-panel" aria-hidden="true"><button class="music-collapse" type="button" aria-label="收拢为星星">×</button><div class="music-orbit" aria-hidden="true"><i></i><i></i><i></i></div><div class="music-copy"><strong class="music-title"></strong><span class="music-artist"></span><div class="music-title-tooltip" role="tooltip"></div></div><div class="music-controls"><button class="music-prev" type="button" aria-label="上一首">‹</button><button class="music-play" type="button" aria-label="播放">▶</button><button class="music-next" type="button" aria-label="下一首">›</button></div><div class="music-progress"><span></span></div></div>';
   document.body.appendChild(root);
   var audio = new Audio(), index = 0, star = root.querySelector(".music-star"), panel = root.querySelector(".music-panel"), title = root.querySelector(".music-title"), artist = root.querySelector(".music-artist"), titleTooltip = root.querySelector(".music-title-tooltip"), play = root.querySelector(".music-play"), progress = root.querySelector(".music-progress"), progressFill = progress.querySelector("span");
   var STATE_KEY = "starisle-music-state-v1", unloading = false, shouldPlay = false, unlockBound = false;
+  var coverPromises = Object.create(null), coverSequence = 0;
   audio.preload = "metadata";
   function readState() { try { return JSON.parse(sessionStorage.getItem(STATE_KEY)) || null; } catch (e) { return null; } } function updateTitleTooltip() { var truncated = title.scrollWidth > title.clientWidth + 1; title.parentNode.setAttribute("data-title-truncated", String(truncated)); } window.addEventListener("resize", updateTitleTooltip);
   function saveState() { try { sessionStorage.setItem(STATE_KEY, JSON.stringify({ index: index, time: audio.currentTime || 0, playing: shouldPlay, expanded: root.classList.contains("expanded"), savedAt: Date.now() })); } catch (e) {} }
   function path(src) { return /^(https?:|data:|\/)/.test(src) || !/\/posts\//.test(location.pathname) ? src : "../" + src; }
-  function loadTrack(next) { index = (next + config.tracks.length) % config.tracks.length; var track = config.tracks[index]; var displayTitle = track.title || "未命名星轨"; title.textContent = displayTitle; titleTooltip.textContent = displayTitle; window.requestAnimationFrame(updateTitleTooltip); artist.textContent = track.artist || "未知艺术家"; if (track.cover) { panel.style.setProperty("--music-track-background", 'url("' + new URL(path(track.cover), location.href).href.replace(/"/g, "%22") + '")'); panel.classList.add("has-track-background"); } else { panel.style.removeProperty("--music-track-background"); panel.classList.remove("has-track-background"); } audio.src = path(track.src); audio.load(); progressFill.style.width = "0%"; }
+  function coverUrl(src) { return new URL(path(src), location.href).href; }
+  function preloadCover(src, priority) {
+    if (!src) return Promise.resolve("");
+    var url = coverUrl(src);
+    if (!coverPromises[url]) {
+      coverPromises[url] = new Promise(function (resolve) {
+        var image = new Image(), done = false;
+        function finish(value) { if (done) return; done = true; window.clearTimeout(timer); resolve(value); }
+        var timer = window.setTimeout(function () { finish(""); }, 6000);
+        image.decoding = "async";
+        if (priority && "fetchPriority" in image) image.fetchPriority = priority;
+        image.onload = function () {
+          if (image.decode) image.decode().catch(function () {}).then(function () { finish(url); });
+          else finish(url);
+        };
+        image.onerror = function () { finish(""); };
+        image.src = url;
+      });
+    }
+    return coverPromises[url];
+  }
+  function preloadAllCovers(activeIndex) {
+    config.tracks.forEach(function (track, trackIndex) {
+      if (track.cover) preloadCover(track.cover, trackIndex === activeIndex ? "high" : "low");
+    });
+  }
+  function loadTrack(next) {
+    index = (next + config.tracks.length) % config.tracks.length;
+    var track = config.tracks[index], request = ++coverSequence;
+    var displayTitle = track.title || "未命名星轨";
+    title.textContent = displayTitle; titleTooltip.textContent = displayTitle;
+    window.requestAnimationFrame(updateTitleTooltip);
+    artist.textContent = track.artist || "未知艺术家";
+    if (track.cover) {
+      preloadCover(track.cover, "high").then(function (url) {
+        if (request !== coverSequence) return;
+        if (url) {
+          panel.style.setProperty("--music-track-background", 'url("' + url.replace(/"/g, "%22") + '")');
+          panel.classList.add("has-track-background");
+        } else {
+          panel.style.removeProperty("--music-track-background");
+          panel.classList.remove("has-track-background");
+        }
+        root.classList.remove("cover-preloading");
+      });
+    } else {
+      panel.style.removeProperty("--music-track-background");
+      panel.classList.remove("has-track-background");
+      root.classList.remove("cover-preloading");
+    }
+    audio.src = path(track.src); audio.load(); progressFill.style.width = "0%";
+  }
   function unlockPlayback() { unlockBound = false; if (shouldPlay && audio.paused) attemptPlayback(); }
   function attemptPlayback() { audio.play().catch(function () { setPlaying(false); if (!unlockBound) { unlockBound = true; document.addEventListener("pointerdown", unlockPlayback, { once: true, capture: true }); document.addEventListener("keydown", unlockPlayback, { once: true, capture: true }); } }); }
   function togglePlayback() { if (audio.paused) { shouldPlay = true; saveState(); attemptPlayback(); } else { shouldPlay = false; audio.pause(); saveState(); } }
@@ -32,12 +84,14 @@
     var resumeAt = Math.max(0, Number(saved.time) || 0);
     if (saved.playing && saved.savedAt) resumeAt += Math.max(0, (Date.now() - saved.savedAt) / 1000);
     setExpanded(!!saved.expanded, true);
+    preloadAllCovers(saved.index);
     audio.addEventListener("loadedmetadata", function () {
       if (audio.duration) audio.currentTime = Math.min(resumeAt, Math.max(0, audio.duration - 0.1));
       if (shouldPlay) attemptPlayback();
     }, { once: true });
     loadTrack(saved.index);
   } else {
+    preloadAllCovers(0);
     loadTrack(0);
     if (config.autoplay) { shouldPlay = true; attemptPlayback(); }
   }

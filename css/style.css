@@ -2066,3 +2066,6 @@ html.cinema-on .night-cinema,
 
 
 
+
+/* 封面完成下载和解码前不显示播放器，避免渐进加载残影。 */
+.star-music.cover-preloading { visibility: hidden; }

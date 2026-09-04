@@ -57,7 +57,7 @@ feed.xml / sitemap.xml / robots.txt   订阅与 SEO
 { title: "歌曲名", artist: "歌手", src: "images/music/song.wav", cover: "images/music/song-wide.png" }
 ```
 
-背景封面建议使用约 **3:1** 的横图；播放器会以 `cover` 模式铺满面板。当前曲目封面已压缩为 WebP 并托管在 [my_blog_img](https://github.com/zhuge-Tom/my_blog_img) 图床，通过 `raw.githubusercontent.com` 加载。曲名过长时，将鼠标停在曲名上可显示并复制完整名称。
+背景封面建议使用约 **3:1** 的横图；播放器会以 `cover` 模式铺满面板。当前曲目封面已压缩为低延迟 WebP（约 7–16 KB）并托管在 [my_blog_img](https://github.com/zhuge-Tom/my_blog_img) 图床，通过 `raw.githubusercontent.com` 加载。页面会在 `<head>` 阶段并行预载全部封面，播放器仅在当前封面下载并解码完成后显示，避免渐进加载造成残缺画面。曲名过长时，将鼠标停在曲名上可显示并复制完整名称。
 
 ## 新增文章（两条命令）
 
@@ -78,6 +78,7 @@ npm run build
 ---
 
 © 2025-2026 星屿 · 朱歌 · 我们都是星尘，终将归于星海
+
 
 
 
