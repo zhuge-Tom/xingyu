@@ -76,11 +76,12 @@ function genFilter(posts) {
 }
 
 function genCards(posts) {
-  return posts.map((p) => {
+  return posts.map((p, index) => {
     const rows = [
-      '<article class="post-card fade-in" data-tag="' + esc(p.tag) + '">',
+      '<article class="post-card fade-in' + (index === 0 ? ' featured-post' : '') + '" data-tag="' + esc(p.tag) + '">',
       '  <div class="post-cover" aria-hidden="true"><img src="' + esc(p.cover) + '" alt="" loading="lazy"></div>',
       '  <div class="post-body">',
+      ...(index === 0 ? ['    <span class="featured-label">本次停靠 · 最新手记</span>'] : []),
       '    <div class="post-meta">',
       "      <span>" + esc(p.date) + "</span>",
       '      <span class="post-tag">' + esc(p.tag) + "</span>",
@@ -165,7 +166,7 @@ function buildSitemap(posts) {
 function walk(dir, out) {
   fs.readdirSync(dir, { withFileTypes: true }).forEach((ent) => {
     const full = path.join(dir, ent.name);
-    if (ent.isDirectory()) walk(full, out);
+    if (ent.isDirectory()) { if (!ent.name.startsWith(".") && ent.name !== "node_modules") walk(full, out); }
     else out.push(path.relative(ROOT, full).replace(/\\/g, "/"));
   });
   return out;
@@ -174,7 +175,7 @@ function walk(dir, out) {
 function buildSW() {
   // 预缓存规则：页面/样式/脚本/图片；排除 og 分享图（爬虫专用）与音频（体积大，播放时运行时缓存）
   const SKIP = (f) =>
-    f.startsWith("tools/") || f.startsWith("node_modules/") ||
+    f.split("/").some((part) => part.startsWith(".")) || f.startsWith("exports/") || f.startsWith("images/music/") || f.startsWith("tools/") || f.startsWith("node_modules/") ||
     f.includes("/og/") || /\.(mp3|flac|ogg|m4a|wav|mp4|webm)$/.test(f);
 
   const files = walk(ROOT, []).filter((f) => {

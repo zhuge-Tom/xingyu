@@ -74,6 +74,8 @@ const TPL = `<!DOCTYPE html>
   <link rel="canonical" href="${SITE}/posts/{{SLUG}}.html">
   <link rel="manifest" href="../manifest.webmanifest">
   <link rel="stylesheet" href="../css/style.css?v=0">
+  <link rel="stylesheet" href="../css/starline.css?v=0">
+  <script src="../js/starline.js?v=0" defer></script>
 </head>
 <body>
   <canvas id="sky"></canvas>
@@ -90,7 +92,7 @@ const TPL = `<!DOCTYPE html>
           <li><a href="../friend.html">友链</a></li>
           <li><a href="../about.html">关于</a></li>
         </ul>
-        <button class="search-open" aria-label="搜索文章" title="搜索（快捷键 /）">✦</button>
+        <button class="search-open" aria-label="搜索文章" title="搜索（快捷键 /）"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
         <button class="burger" aria-label="菜单"><span></span><span></span><span></span></button>
       </div>
     </nav>

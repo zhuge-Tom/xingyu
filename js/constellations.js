@@ -20,7 +20,8 @@
     { title: "伴星", kind: "AI桌宠", href: "https://github.com/zhuge-Tom/moepet", x: 0.87, y: 0.74, color: [207, 183, 255], size: 1.18, skin: "twin", period: 4.4, phase: 0.9, rot: 0.36 },
     { title: "隐锋", kind: "AI渗透", href: "https://github.com/zhuge-Tom/Hackermes", x: 0.38, y: 0.52, color: [135, 239, 220], size: 1.12, skin: "eclipse", period: 3.9, phase: 2.3, rot: -0.42 },
     { title: "寻界", kind: "AI探索", href: "https://github.com/zhuge-Tom/explore", x: 0.64, y: 0.43, color: [155, 202, 255], size: 1.14, skin: "orbit", period: 4.7, phase: 1.5, rot: 0.58 },
-    { title: "归屿", kind: "个人博客", href: "https://github.com/zhuge-Tom/xingyu", x: 0.17, y: 0.19, color: [255, 220, 146], size: 1.08, skin: "beacon", period: 5.0, phase: 0.2, rot: 0.12 }
+    { title: "归屿", kind: "个人博客", href: "https://github.com/zhuge-Tom/xingyu", x: 0.17, y: 0.19, color: [255, 220, 146], size: 1.08, skin: "beacon", period: 5.0, phase: 0.2, rot: 0.12 },
+    { title: "星弦", kind: "星海列车", href: "https://github.com/zhuge-Tom/noir-starline", x: 0.43, y: 0.36, color: [181, 192, 255], size: 1.16, skin: "comet", period: 4.8, phase: 1.9, rot: -0.24 }
   ];
 
   let W = 0, H = 0, dpr = 1, hover = -1;

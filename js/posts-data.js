@@ -13,7 +13,7 @@ window.STAR_POSTS = [
   {
     title: "云算力平台(GPU)跑项目",
     date: "2025-12-30",
-    tag: "AI",
+    tag: "AI 手记",
     emoji: "🖥️",
     url: "posts/cloud-gpu.html",
     cover: "images/covers/cloud-gpu.webp",
@@ -22,7 +22,7 @@ window.STAR_POSTS = [
   {
     title: "博客 hugo 搭建和 github 常用指令",
     date: "2025-12-13",
-    tag: "github",
+    tag: "开发折腾",
     emoji: "🐙",
     url: "posts/hugo-github.html",
     cover: "images/covers/hugo-github.webp",
@@ -31,7 +31,7 @@ window.STAR_POSTS = [
   {
     title: "kali 渗透学习经历",
     date: "2025-11-27",
-    tag: "linux",
+    tag: "Linux 与安全",
     emoji: "🐉",
     url: "posts/kali-pentest.html",
     cover: "images/covers/kali-pentest.avif",
@@ -40,7 +40,7 @@ window.STAR_POSTS = [
   {
     title: "AI 大模型学习经历",
     date: "2025-11-20",
-    tag: "AI",
+    tag: "AI 手记",
     emoji: "🧠",
     url: "posts/ai-learning.html",
     cover: "images/covers/ai-learning.avif",
@@ -49,7 +49,7 @@ window.STAR_POSTS = [
   {
     title: "星空列车与白的旅行",
     date: "2025-11-20",
-    tag: "cat",
+    tag: "游戏与随笔",
     emoji: "🚂",
     url: "posts/starlight-train.html",
     cover: "images/covers/starlight-train.jpg",

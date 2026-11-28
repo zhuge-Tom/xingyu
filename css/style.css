@@ -169,12 +169,7 @@ a:hover { color: #a8c2ff; }
   max-width: 560px;
   margin-bottom: 2.6rem;
 }
-.hero-actions {
-  display: flex;
-  gap: 1rem;
-  flex-wrap: wrap;
-  justify-content: center;
-}
+#welcome .hero-sub { margin-bottom: 0; }
 
 .hero-cta {
   display: inline-flex;
@@ -1427,6 +1422,33 @@ html { scrollbar-color: rgba(122, 162, 255, 0.25) transparent; scrollbar-width: 
   color: #7e8dc3;
   font: 800 .7rem/1 "JetBrains Mono", Consolas, monospace;
   letter-spacing: .16em;
+}
+
+:is(.friend-page, .about-page) {
+  --page-gold: #edcf9e;
+}
+
+:is(.friend-page, .about-page) :is(.page-kicker, .prose h1, .section-number, .nav-links a.active) {
+  color: var(--page-gold);
+}
+
+:is(.friend-page, .about-page) .nav-links a.active::after {
+  background: var(--page-gold);
+}
+
+:is(.friend-page, .about-page) .page-action {
+  color: var(--page-gold);
+  border-color: rgba(237, 207, 158, .42);
+  background: rgba(237, 207, 158, .10);
+}
+
+:is(.friend-page, .about-page) .page-action.secondary {
+  background: rgba(237, 207, 158, .04);
+}
+
+:is(.friend-page, .about-page) .page-action:hover {
+  border-color: var(--page-gold);
+  box-shadow: 0 10px 28px rgba(237, 207, 158, .12);
 }
 
 /* 归档：检索、分类筛选与信息密度更高的文章卡。 */

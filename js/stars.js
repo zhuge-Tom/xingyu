@@ -255,7 +255,7 @@
     setTimeout(scheduleMeteor, rand(3000, 9000));
   }
 
-  // 手动触发一场流星雨（供「许个愿」按钮调用）
+  // 手动触发一场流星雨（供首页许愿交互调用）
   window.__meteorShower = function (count) {
     if (reduceMotion) return;
     for (let i = 0; i < (count || 10); i++) {
@@ -378,14 +378,19 @@
       skyRaf = 0;
     },
     resume: function () {
-      if (!skyPaused) return;
+      if (!skyPaused || document.documentElement.classList.contains("light-motion")) return;
       skyPaused = false;
       draw();
     }
   };
 
   /* ---------------- 事件 ---------------- */
-  window.addEventListener("resize", resize);
+  window.addEventListener("resize", function () {
+    resize();
+    if (document.documentElement.classList.contains("light-motion")) {
+      skyPaused = false; draw(); window.__starSky.pause();
+    }
+  });
   window.addEventListener("mousemove", function (e) {
     mouseX = (e.clientX / W - 0.5) * -1;  // 反向移动更有纵深感
     mouseY = (e.clientY / H - 0.5) * -1;
@@ -808,7 +813,7 @@
   }
 
   /* ---------------- 首页统计条（数字滚动） ---------------- */
-  const strip = document.querySelector(".stats-strip");
+  const strip = document.querySelector(".stats-strip, .welcome-stats");
   if (strip) {
     const LAUNCH = new Date("2026-07-05T00:00:00").getTime();
     const values = {
@@ -1107,14 +1112,16 @@
 })();
 
 /* ============================================================
-   许愿按钮：手动召唤一场流星雨 + 轻提示
+   首页许愿：点击首屏触发流星雨
    ============================================================ */
 (function () {
   "use strict";
-  const btn = document.getElementById("wish-btn");
-  if (!btn) return;
+  const welcome = document.getElementById("welcome");
+  if (!welcome) return;
 
-  btn.addEventListener("click", function () {
+  welcome.addEventListener("click", function () {
+    const selection = window.getSelection();
+    if (selection && !selection.isCollapsed) return;
     if (window.__meteorShower) window.__meteorShower(12);
   });
 })();

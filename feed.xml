@@ -6,7 +6,7 @@
     <link>https://zhuge-tom.github.io/xingyu/</link>
     <description>朱歌的个人博客——记录 AI、渗透、Linux 与仰望星空的时刻。</description>
     <language>zh-cn</language>
-    <lastBuildDate>Sun, 27 Sep 2026 00:17:17 +0800</lastBuildDate>
+    <lastBuildDate>Sat, 28 Nov 2026 17:07:06 +0800</lastBuildDate>
 
     <item>
       <title>云算力平台(GPU)跑项目</title>
@@ -14,7 +14,7 @@
       <guid>https://zhuge-tom.github.io/xingyu/posts/cloud-gpu.html</guid>
       <pubDate>Tue, 30 Dec 2025 00:00:00 +0800</pubDate>
       <description>用云算力平台(GPU)跑项目——远程连接 / SSH。我使用的是 AutoDL 算力云，先无卡开机比直接开机便宜很多，配合 VS Code Remote-SSH 与 FileZilla 传输项目。</description>
-      <category>AI</category>
+      <category>AI 手记</category>
     </item>
     <item>
       <title>博客 hugo 搭建和 github 常用指令</title>
@@ -22,7 +22,7 @@
       <guid>https://zhuge-tom.github.io/xingyu/posts/hugo-github.html</guid>
       <pubDate>Sat, 13 Dec 2025 00:00:00 +0800</pubDate>
       <description>hugo 使用主题搭建博客的步骤，并介绍了 github 的常见指令和自动部署。超过 100MB 的大文件需要通过 Git LFS 上传，注意默认 1GB 的存储限制。</description>
-      <category>github</category>
+      <category>开发折腾</category>
     </item>
     <item>
       <title>kali 渗透学习经历</title>
@@ -30,7 +30,7 @@
       <guid>https://zhuge-tom.github.io/xingyu/posts/kali-pentest.html</guid>
       <pubDate>Thu, 27 Nov 2025 00:00:00 +0800</pubDate>
       <description>Kali Linux 是一个基于 Debian、专为网络安全和渗透测试设计的发行版。本文记录信息搜集阶段的 DNS 侦察、主机枚举、端口扫描、指纹与 WAF 识别常用工具。</description>
-      <category>linux</category>
+      <category>Linux 与安全</category>
     </item>
     <item>
       <title>AI 大模型学习经历</title>
@@ -38,7 +38,7 @@
       <guid>https://zhuge-tom.github.io/xingyu/posts/ai-learning.html</guid>
       <pubDate>Thu, 20 Nov 2025 00:00:00 +0800</pubDate>
       <description>致力于为全人类带来欢笑的 AI 主播 Neuro-sama，是多种专家模型集成的产物。从神经网络、超参数、训练核心循环到卷积神经网络的深度学习入门笔记。</description>
-      <category>AI</category>
+      <category>AI 手记</category>
     </item>
     <item>
       <title>星空列车与白的旅行</title>
@@ -46,7 +46,7 @@
       <guid>https://zhuge-tom.github.io/xingyu/posts/starlight-train.html</guid>
       <pubDate>Thu, 20 Nov 2025 00:00:00 +0800</pubDate>
       <description>黑猫会将迷途之人带向更好的路上去。划破夜空，飞驰在星空之下，美丽的星空在眼前展开，璀璨夺目，犹如熠熠生辉的宝石箱。</description>
-      <category>cat</category>
+      <category>游戏与随笔</category>
     </item>
   </channel>
 </rss>

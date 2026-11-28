@@ -42,9 +42,8 @@
     if (theme) panel.classList.add("music-theme-" + theme);
   }
   function preloadAllCovers(activeIndex) {
-    config.tracks.forEach(function (track, trackIndex) {
-      if (track.cover) preloadCover(track.cover, trackIndex === activeIndex ? "high" : "low");
-    });
+    var track = config.tracks[activeIndex];
+    if (track && track.cover) preloadCover(track.cover, "low");
   }
   function loadTrack(next) {
     index = (next + config.tracks.length) % config.tracks.length;
@@ -75,14 +74,14 @@
   }
   function unlockPlayback() { unlockBound = false; if (shouldPlay && audio.paused) attemptPlayback(); }
   function attemptPlayback() { audio.play().catch(function () { setPlaying(false); if (!unlockBound) { unlockBound = true; document.addEventListener("pointerdown", unlockPlayback, { once: true, capture: true }); document.addEventListener("keydown", unlockPlayback, { once: true, capture: true }); } }); }
-  function togglePlayback() { if (audio.paused) { shouldPlay = true; saveState(); attemptPlayback(); } else { shouldPlay = false; audio.pause(); saveState(); } }
+  function togglePlayback() { if (audio.paused) { if (audio.error) { audio.load(); artist.textContent = config.tracks[index].artist || ""; } shouldPlay = true; saveState(); attemptPlayback(); } else { shouldPlay = false; audio.pause(); saveState(); } }
   function setPlaying(playing) { root.classList.toggle("playing", playing); play.textContent = playing ? "Ⅱ" : "▶"; play.setAttribute("aria-label", playing ? "暂停" : "播放"); }
   function burst() { var box = root.querySelector(".music-particles"); box.innerHTML = ""; for (var i = 0; i < 24; i++) { var p = document.createElement("b"); p.style.setProperty("--x", (Math.random() * 240 - 120).toFixed(0) + "px"); p.style.setProperty("--y", (Math.random() * 160 - 80).toFixed(0) + "px"); p.style.setProperty("--delay", (Math.random() * .22).toFixed(2) + "s"); p.textContent = i % 3 === 0 ? "✦" : "·"; box.appendChild(p); } }
   function setExpanded(expanded, quiet) { root.classList.toggle("collapsed", !expanded); root.classList.toggle("expanded", expanded); star.setAttribute("aria-expanded", String(expanded)); star.setAttribute("aria-label", expanded ? "收起音乐播放器" : "展开音乐播放器"); panel.setAttribute("aria-hidden", String(!expanded)); if (expanded && !quiet) burst(); saveState(); }
   star.addEventListener("click", function () { setExpanded(!root.classList.contains("expanded")); }); root.querySelector(".music-collapse").addEventListener("click", function () { burst(); setExpanded(false); }); play.addEventListener("click", togglePlayback);
   root.querySelector(".music-prev").addEventListener("click", function () { loadTrack(index - 1); shouldPlay = true; attemptPlayback(); }); root.querySelector(".music-next").addEventListener("click", function () { loadTrack(index + 1); shouldPlay = true; attemptPlayback(); });
   progress.addEventListener("click", function (e) { if (audio.duration) audio.currentTime = (e.offsetX / progress.clientWidth) * audio.duration; });
-  audio.addEventListener("play", function () { shouldPlay = true; setPlaying(true); saveState(); }); audio.addEventListener("pause", function () { setPlaying(false); if (!unloading) saveState(); }); audio.addEventListener("ended", function () { loadTrack(index + 1); shouldPlay = true; attemptPlayback(); }); audio.addEventListener("timeupdate", function () { if (audio.duration) progressFill.style.width = (audio.currentTime / audio.duration * 100) + "%"; saveState(); }); audio.addEventListener("seeked", saveState); audio.addEventListener("error", function () { artist.textContent = "请在 js/music-config.js 配置音频"; });
+  audio.addEventListener("play", function () { shouldPlay = true; setPlaying(true); saveState(); }); audio.addEventListener("pause", function () { setPlaying(false); if (!unloading) saveState(); }); audio.addEventListener("ended", function () { loadTrack(index + 1); shouldPlay = true; attemptPlayback(); }); audio.addEventListener("timeupdate", function () { if (audio.duration) progressFill.style.width = (audio.currentTime / audio.duration * 100) + "%"; saveState(); }); audio.addEventListener("seeked", saveState); audio.addEventListener("error", function () { artist.textContent = "暂时无法播放，请重试或切换下一首"; });
   window.addEventListener("pagehide", function () { saveState(); unloading = true; });
 
   var saved = readState();

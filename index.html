@@ -17,18 +17,16 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="canonical" href="https://zhuge-tom.github.io/xingyu/">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="css/style.css?v=20260927001717">
+  <link rel="stylesheet" href="css/style.css?v=20261128170706">
+  <link rel="stylesheet" href="css/journal.css?v=20261128170706">
+  <script src="js/starline.js?v=20261128170706" defer></script>
   <script>(function(){if(location.hash)return;var recent=false;try{var seen=Number(localStorage.getItem("starisle-cinema-seen-at"));recent=seen>0&&Date.now()-seen<21600000;}catch(e){}if(!recent)document.documentElement.classList.add("cinema-on");})();</script>
-  <link rel="preload" as="image" href="https://raw.githubusercontent.com/zhuge-Tom/my_blog_img/main/music/torinouta.webp?v=1fc1ebc" fetchpriority="high">
-  <link rel="preload" as="image" href="https://raw.githubusercontent.com/zhuge-Tom/my_blog_img/main/music/duvet.webp?v=1fc1ebc" fetchpriority="high">
-  <link rel="preload" as="image" href="https://raw.githubusercontent.com/zhuge-Tom/my_blog_img/main/music/night-dancer.webp?v=1fc1ebc" fetchpriority="high">
-  <link rel="preload" as="image" href="https://raw.githubusercontent.com/zhuge-Tom/my_blog_img/main/music/kotodama.webp?v=1fc1ebc" fetchpriority="high">
 </head>
 <body>
   <canvas id="sky"></canvas>
 
   <section id="night-cinema" class="night-cinema" aria-label="夜空映画">
-    <video class="cinema-video is-on" muted loop playsinline preload="none" disablepictureinpicture poster="media/night-cinema-poster.webp"><source src="media/night-cinema.mp4" type="video/mp4"></video>
+    <video class="cinema-video is-on" muted loop playsinline preload="none" disablepictureinpicture poster="media/night-cinema-poster.webp"><source src="media/night-cinema-mobile.mp4" media="(max-width: 720px)" type="video/mp4"><source src="media/night-cinema.mp4" type="video/mp4"></video>
     <div class="cinema-copy" aria-hidden="true">
       <p class="cinema-copy-kicker">STARRY NOTES · 星屿</p>
       <h2 class="cinema-copy-title">
@@ -71,13 +69,9 @@
       </div>
     </nav>
 
-    <header class="hero">
+    <header class="hero" id="welcome">
       <h1 class="hero-title">在星海之间，写下微光</h1>
       <p class="hero-sub">笔记、代码，偶尔看星空。</p>
-      <div class="hero-actions">
-        <a class="hero-cta" href="#posts">开始阅读</a>
-        <button class="hero-cta" type="button" id="wish-btn">许个愿</button>
-      </div>
     </header>
 
     <!-- 航行统计 -->
@@ -91,75 +85,75 @@
 
     <!-- 文章列表 -->
     <main class="section" id="posts">
-      <h2 class="section-title">最新文章</h2>
-      <p class="section-desc">星光落在纸上，便成了文字。</p>
+      <div class="journal-heading"><div><span class="page-kicker">THE TRAVEL JOURNAL</span><h2 class="section-title">沿途的手记</h2><p class="section-desc">星光落在纸上，便成了文字。</p></div><a class="all-posts" href="archive.html">查看全部归档</a></div>
 
       <!-- FILTER:START（由 npm run build 生成，勿手改） -->
       <div class="filter-bar" aria-label="按标签筛选文章">
         <button class="filter-btn active" data-tag="all">全部</button>
-        <button class="filter-btn" data-tag="AI">AI</button>
-        <button class="filter-btn" data-tag="github">github</button>
-        <button class="filter-btn" data-tag="linux">linux</button>
-        <button class="filter-btn" data-tag="cat">cat</button>
+        <button class="filter-btn" data-tag="AI 手记">AI 手记</button>
+        <button class="filter-btn" data-tag="开发折腾">开发折腾</button>
+        <button class="filter-btn" data-tag="Linux 与安全">Linux 与安全</button>
+        <button class="filter-btn" data-tag="游戏与随笔">游戏与随笔</button>
       </div>
       <!-- FILTER:END -->
 
       <div class="post-grid">
         <!-- POSTS:START（由 npm run build 生成，勿手改） -->
-        <article class="post-card fade-in" data-tag="AI">
+        <article class="post-card fade-in featured-post" data-tag="AI 手记">
           <div class="post-cover" aria-hidden="true"><img src="images/covers/cloud-gpu.webp" alt="" loading="lazy"></div>
           <div class="post-body">
+            <span class="featured-label">本次停靠 · 最新手记</span>
             <div class="post-meta">
               <span>2025-12-30</span>
-              <span class="post-tag">AI</span>
+              <span class="post-tag">AI 手记</span>
             </div>
             <h3><a class="post-title-link" href="posts/cloud-gpu.html">云算力平台(GPU)跑项目</a></h3>
             <p class="post-excerpt">用云算力平台(GPU)跑项目——远程连接 / SSH。我使用的是 AutoDL 算力云，先无卡开机比直接开机便宜很多，配合 VS Code Remote-SSH 与 FileZilla 传输项目。</p>
             <a class="read-more" href="posts/cloud-gpu.html">阅读全文</a>
           </div>
         </article>
-        <article class="post-card fade-in" data-tag="github">
+        <article class="post-card fade-in" data-tag="开发折腾">
           <div class="post-cover" aria-hidden="true"><img src="images/covers/hugo-github.webp" alt="" loading="lazy"></div>
           <div class="post-body">
             <div class="post-meta">
               <span>2025-12-13</span>
-              <span class="post-tag">github</span>
+              <span class="post-tag">开发折腾</span>
             </div>
             <h3><a class="post-title-link" href="posts/hugo-github.html">博客 hugo 搭建和 github 常用指令</a></h3>
             <p class="post-excerpt">hugo 使用主题搭建博客的步骤，并介绍了 github 的常见指令和自动部署。超过 100MB 的大文件需要通过 Git LFS 上传，注意默认 1GB 的存储限制。</p>
             <a class="read-more" href="posts/hugo-github.html">阅读全文</a>
           </div>
         </article>
-        <article class="post-card fade-in" data-tag="linux">
+        <article class="post-card fade-in" data-tag="Linux 与安全">
           <div class="post-cover" aria-hidden="true"><img src="images/covers/kali-pentest.avif" alt="" loading="lazy"></div>
           <div class="post-body">
             <div class="post-meta">
               <span>2025-11-27</span>
-              <span class="post-tag">linux</span>
+              <span class="post-tag">Linux 与安全</span>
             </div>
             <h3><a class="post-title-link" href="posts/kali-pentest.html">kali 渗透学习经历</a></h3>
             <p class="post-excerpt">Kali Linux 是一个基于 Debian、专为网络安全和渗透测试设计的发行版。本文记录信息搜集阶段的 DNS 侦察、主机枚举、端口扫描、指纹与 WAF 识别常用工具。</p>
             <a class="read-more" href="posts/kali-pentest.html">阅读全文</a>
           </div>
         </article>
-        <article class="post-card fade-in" data-tag="AI">
+        <article class="post-card fade-in" data-tag="AI 手记">
           <div class="post-cover" aria-hidden="true"><img src="images/covers/ai-learning.avif" alt="" loading="lazy"></div>
           <div class="post-body">
             <div class="post-meta">
               <span>2025-11-20</span>
-              <span class="post-tag">AI</span>
+              <span class="post-tag">AI 手记</span>
             </div>
             <h3><a class="post-title-link" href="posts/ai-learning.html">AI 大模型学习经历</a></h3>
             <p class="post-excerpt">致力于为全人类带来欢笑的 AI 主播 Neuro-sama，是多种专家模型集成的产物。从神经网络、超参数、训练核心循环到卷积神经网络的深度学习入门笔记。</p>
             <a class="read-more" href="posts/ai-learning.html">阅读全文</a>
           </div>
         </article>
-        <article class="post-card fade-in" data-tag="cat">
+        <article class="post-card fade-in" data-tag="游戏与随笔">
           <div class="post-cover" aria-hidden="true"><img src="images/covers/starlight-train.jpg" alt="" loading="lazy"></div>
           <div class="post-body">
             <div class="post-meta">
               <span>2025-11-20</span>
-              <span class="post-tag">cat</span>
+              <span class="post-tag">游戏与随笔</span>
             </div>
             <h3><a class="post-title-link" href="posts/starlight-train.html">星空列车与白的旅行</a></h3>
             <p class="post-excerpt">黑猫会将迷途之人带向更好的路上去。划破夜空，飞驰在星空之下，美丽的星空在眼前展开，璀璨夺目，犹如熠熠生辉的宝石箱。</p>
@@ -186,11 +180,11 @@
   </div>
 
   <button class="back-top" aria-label="回到顶部">↑</button>
-  <script src="js/posts-data.js?v=20260927001717"></script>
-  <script src="js/stars.js?v=20260927001717"></script>
-  <script src="js/night-cinema.js?v=20260927001717"></script>
-  <script src="js/cover-transition.js?v=20260927001717"></script>
-  <script src="js/music-config.js?v=20260927001717"></script>
-  <script src="js/music-player.js?v=20260927001717"></script>
+  <script src="js/posts-data.js?v=20261128170706"></script>
+  <script src="js/stars.js?v=20261128170706"></script>
+  <script src="js/night-cinema.js?v=20261128170706"></script>
+  <script src="js/cover-transition.js?v=20261128170706"></script>
+  <script src="js/music-config.js?v=20261128170706"></script>
+  <script src="js/music-player.js?v=20261128170706"></script>
 </body>
 </html>

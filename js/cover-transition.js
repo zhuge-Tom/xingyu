@@ -555,7 +555,7 @@
       card.addEventListener("touchstart", function () { warmPage(url); }, { passive: true, once: true });
 
       card.addEventListener("click", function (e) {
-        if (departRunning || e.defaultPrevented) return;
+        if (departRunning || e.defaultPrevented || document.documentElement.classList.contains("light-motion")) return;
         if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
         const a = e.target.closest("a");
         const onPostLink = a && (a === titleLink || a.getAttribute("href") === url);

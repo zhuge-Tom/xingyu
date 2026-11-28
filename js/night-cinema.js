@@ -6,7 +6,8 @@
 
   const video = cinema.querySelector(".cinema-video");
   const hint = cinema.querySelector(".cinema-hint");
-  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  window.addEventListener("starline-motion", function (e) { reduce = e.detail; });
   const EASE = "transform 0.85s cubic-bezier(.22,.82,.2,1), opacity 0.85s cubic-bezier(.22,.82,.2,1)";
   const TOP = 8;
   const SEEN_KEY = "starisle-cinema-seen-at";
@@ -42,13 +43,14 @@
     document.documentElement.classList.toggle("cinema-on", open);
     cinema.classList.toggle("is-open", open);
     cinema.setAttribute("aria-hidden", open ? "false" : "true");
+    cinema.inert = !open;
     if (window.__starSky) {
       if (open) window.__starSky.pause();
       else window.__starSky.resume();
     }
     if (hasVideo()) {
       video.classList.add("is-on");
-      if (open) video.play().catch(function () {});
+      if (open && !reduce && !document.documentElement.classList.contains("light-motion")) video.play().catch(function () {});
       else video.pause();
     }
     if (wasOpen && !open) {
